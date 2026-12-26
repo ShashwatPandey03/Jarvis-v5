@@ -1,0 +1,16 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+exports/*
+!exports/.gitkeep
+*.zip
+.DS_Store
+data/workspaces/
+
+data/secrets.*

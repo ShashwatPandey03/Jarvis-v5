@@ -1,0 +1,2946 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>JARVIS — AI Engineering Assistant &amp; Code Repair Studio</title>
+  <meta name="description" content="JARVIS is your local-first AI coding assistant for bug detection, automated repair, security screening, Docker sandbox verification, Ollama and Hugging Face model orchestration, and smart engineering recommendations." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ============================================================
+       JARVIS v5 Design System
+       Dark: Obsidian Arc-HUD (Cyan / Ice Blue / Emerald)
+       Light: Pearl Studio (Crisp Airy Frost / Cobalt / Cyan)
+       ============================================================ */
+    :root {
+      --font-display: "Space Grotesk", "Inter", system-ui, sans-serif;
+      --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --radius-pill: 999px;
+
+      --sidebar-w: 252px;
+      --rail-w: 296px;
+      --topbar-h: 62px;
+
+      --transition: 180ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg-base: #050a14;
+      --bg-radial: radial-gradient(circle at 18% 8%, rgba(14, 165, 233, 0.14), transparent 36%),
+                   radial-gradient(circle at 82% 18%, rgba(34, 211, 238, 0.10), transparent 32%),
+                   radial-gradient(circle at 50% 100%, rgba(2, 132, 199, 0.08), transparent 44%);
+      --surface-sidebar: rgba(8, 15, 29, 0.86);
+      --surface-topbar: rgba(6, 12, 24, 0.82);
+      --surface-card: rgba(11, 20, 38, 0.72);
+      --surface-card-strong: rgba(14, 25, 48, 0.88);
+      --surface-elevated: rgba(19, 33, 60, 0.85);
+      --surface-input: rgba(7, 14, 27, 0.9);
+      --surface-code: #040811;
+      --surface-hover: rgba(56, 189, 248, 0.08);
+      --surface-active: linear-gradient(135deg, rgba(14, 165, 233, 0.22), rgba(34, 211, 238, 0.09));
+
+      --border-subtle: rgba(148, 197, 245, 0.12);
+      --border-medium: rgba(148, 197, 245, 0.22);
+      --border-focus: rgba(34, 211, 238, 0.65);
+
+      --text-primary: #f0f7ff;
+      --text-secondary: #a8bfd8;
+      --text-muted: #6f89a8;
+      --text-inverse: #04101f;
+
+      --accent: #22d3ee;
+      --accent-strong: #0ea5e9;
+      --accent-soft: rgba(34, 211, 238, 0.14);
+      --accent-glow: 0 8px 28px rgba(14, 165, 233, 0.24);
+      --btn-primary-bg: linear-gradient(135deg, #0284c7, #22d3ee);
+      --btn-primary-text: #02101d;
+
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+
+      --shadow-card: 0 12px 34px rgba(0, 0, 0, 0.36);
+      --diff-add-bg: rgba(16, 185, 129, 0.14);
+      --diff-add-fg: #6ee7b7;
+      --diff-del-bg: rgba(244, 63, 94, 0.14);
+      --diff-del-fg: #fda4af;
+      --diff-hdr-fg: #38bdf8;
+    }
+
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg-base: #f2f6fc;
+      --bg-radial: radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.14), transparent 38%),
+                   radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 34%),
+                   radial-gradient(circle at 50% 95%, rgba(2, 132, 199, 0.08), transparent 44%);
+      --surface-sidebar: rgba(255, 255, 255, 0.88);
+      --surface-topbar: rgba(255, 255, 255, 0.84);
+      --surface-card: rgba(255, 255, 255, 0.88);
+      --surface-card-strong: #ffffff;
+      --surface-elevated: #f8fbff;
+      --surface-input: #ffffff;
+      --surface-code: #0f172a;
+      --surface-hover: rgba(2, 132, 199, 0.07);
+      --surface-active: linear-gradient(135deg, rgba(2, 132, 199, 0.14), rgba(14, 165, 233, 0.07));
+
+      --border-subtle: rgba(15, 23, 42, 0.08);
+      --border-medium: rgba(15, 23, 42, 0.14);
+      --border-focus: rgba(2, 132, 199, 0.65);
+
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --text-inverse: #ffffff;
+
+      --accent: #0284c7;
+      --accent-strong: #0369a1;
+      --accent-soft: rgba(2, 132, 199, 0.10);
+      --accent-glow: 0 10px 26px rgba(2, 132, 199, 0.18);
+      --btn-primary-bg: linear-gradient(135deg, #0c4a6e, #0284c7);
+      --btn-primary-text: #ffffff;
+
+      --ok: #059669;
+      --ok-soft: rgba(5, 150, 105, 0.11);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.11);
+      --danger: #e11d48;
+      --danger-soft: rgba(225, 29, 72, 0.10);
+
+      --shadow-card: 0 10px 30px rgba(15, 23, 42, 0.06);
+      --diff-add-bg: rgba(16, 185, 129, 0.22);
+      --diff-add-fg: #a7f3d0;
+      --diff-del-bg: rgba(244, 63, 94, 0.22);
+      --diff-del-fg: #fecdd3;
+      --diff-hdr-fg: #7dd3fc;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background: var(--bg-base);
+      background-image: var(--bg-radial);
+      background-attachment: fixed;
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    a { color: var(--accent); text-decoration: none; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    .mono { font-family: var(--font-mono); }
+
+    /* App Shell (3-Column Workspace) */
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr) var(--rail-w);
+      min-height: 100vh;
+      max-width: 100vw;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      background: var(--surface-sidebar);
+      backdrop-filter: blur(20px);
+      border-right: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      gap: 14px;
+      z-index: 40;
+      overflow-y: auto;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 4px 6px;
+    }
+    .brand-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--border-medium);
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.22);
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: 0.06em;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      line-height: 1.1;
+    }
+    .brand-ver {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      padding: 2px 6px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .btn-new-session {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      border: 0;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      box-shadow: var(--accent-glow);
+      transition: transform var(--transition), filter var(--transition);
+    }
+    .btn-new-session:hover { transform: translateY(-1px); filter: brightness(1.06); }
+
+    .nav-group-label {
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 6px 10px 2px;
+    }
+    .nav-list {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      text-align: left;
+      transition: all var(--transition);
+    }
+    .nav-item svg { width: 17px; height: 17px; flex-shrink: 0; opacity: 0.85; }
+    .nav-item:hover { background: var(--surface-hover); color: var(--text-primary); }
+    .nav-item.active {
+      background: var(--surface-active);
+      color: var(--text-primary);
+      border-color: var(--border-medium);
+      font-weight: 600;
+    }
+    .nav-item.active svg { color: var(--accent); opacity: 1; }
+    .nav-badge {
+      margin-left: auto;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: var(--radius-pill);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      max-height: 150px;
+      overflow-y: auto;
+    }
+    .recent-item {
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background var(--transition);
+    }
+    .recent-item:hover { background: var(--surface-hover); color: var(--text-primary); }
+
+    .sidebar-footer {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px;
+      border-radius: var(--radius-md);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+    }
+    .status-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 10px var(--ok);
+      flex-shrink: 0;
+    }
+    .status-dot.warn { background: var(--warn); box-shadow: 0 0 10px var(--warn); }
+    .status-dot.danger { background: var(--danger); box-shadow: 0 0 10px var(--danger); }
+
+    /* Center Workspace */
+    .main-col {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      height: var(--topbar-h);
+      background: var(--surface-topbar);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 22px;
+      z-index: 30;
+    }
+    .mobile-menu-btn {
+      display: none;
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .topbar-title {
+      font-family: var(--font-display);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      margin: 0;
+    }
+    .search-box {
+      position: relative;
+      flex: 1;
+      max-width: 360px;
+      margin-left: 8px;
+    }
+    .search-box input {
+      width: 100%;
+      height: 36px;
+      padding: 0 42px 0 34px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-input);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color var(--transition);
+    }
+    .search-box input:focus { border-color: var(--border-focus); }
+    .search-box .search-ico {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      width: 15px;
+      height: 15px;
+    }
+    .search-box kbd {
+      position: absolute;
+      right: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 10px;
+      font-family: var(--font-mono);
+      color: var(--text-muted);
+      border: 1px solid var(--border-subtle);
+      border-radius: 5px;
+      padding: 1px 5px;
+    }
+
+    .topbar-right {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .pill-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .icon-btn:hover { color: var(--accent); border-color: var(--border-medium); background: var(--surface-hover); }
+
+    /* Views */
+    .views-wrap {
+      padding: 20px 22px 44px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      min-width: 0;
+    }
+    .view { display: none; flex-direction: column; gap: 18px; animation: fadeUp 220ms ease; }
+    .view.active { display: flex; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Right Contextual Rail */
+    .right-rail {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      border-left: 1px solid var(--border-subtle);
+      background: var(--surface-sidebar);
+      backdrop-filter: blur(18px);
+      padding: 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Cards & Surfaces */
+    .card {
+      background: var(--surface-card);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card-title {
+      font-family: var(--font-display);
+      font-size: 14.5px;
+      font-weight: 700;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin: 2px 0 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-medium);
+      background: var(--surface-elevated);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--border-focus); background: var(--surface-hover); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      border-color: transparent;
+      box-shadow: var(--accent-glow);
+    }
+    .btn-primary:hover:not(:disabled) { filter: brightness(1.07); transform: translateY(-1px); background: var(--btn-primary-bg); }
+    .btn-ok { background: var(--ok-soft); border-color: rgba(16, 185, 129, 0.4); color: var(--ok); }
+    .btn-danger { background: var(--danger-soft); border-color: rgba(244, 63, 94, 0.4); color: var(--danger); }
+    .btn-sm { padding: 5px 10px; font-size: 11.5px; }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      font-family: var(--font-mono);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+    .badge.ok { background: var(--ok-soft); color: var(--ok); border-color: rgba(16, 185, 129, 0.35); }
+    .badge.warn { background: var(--warn-soft); color: var(--warn); border-color: rgba(245, 158, 11, 0.35); }
+    .badge.danger { background: var(--danger-soft); color: var(--danger); border-color: rgba(244, 63, 94, 0.35); }
+    .badge.info { background: var(--accent-soft); color: var(--accent); border-color: rgba(34, 211, 238, 0.35); }
+
+    /* ============================================================
+       VIEW 1: COMMAND CENTER (Hero integrates attached JARVIS HUD image
+       + Light Studio Orb mode + Voice Prompt Bar + Quick Action Cards)
+       ============================================================ */
+    .hero-hud {
+      position: relative;
+      border-radius: var(--radius-xl);
+      overflow: hidden;
+      border: 1px solid var(--border-medium);
+      box-shadow: var(--shadow-card);
+      background: #030711;
+      min-height: 290px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .hero-hud-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      opacity: 0.92;
+      transition: transform 800ms ease, opacity 300ms ease;
+    }
+    .hero-hud:hover .hero-hud-img { transform: scale(1.02); }
+    .hero-hud-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(3, 8, 18, 0.25) 0%, rgba(3, 8, 18, 0.50) 52%, rgba(3, 8, 18, 0.94) 100%);
+    }
+    html[data-theme="light"] .hero-hud-light-banner {
+      display: flex;
+    }
+    .hero-hud-light-banner {
+      display: none;
+      align-items: center;
+      gap: 24px;
+      padding: 24px 28px;
+      border-radius: var(--radius-xl);
+      background: linear-gradient(135deg, #ffffff 0%, #eef6ff 60%, #e0f2fe 100%);
+      border: 1px solid rgba(2, 132, 199, 0.16);
+      box-shadow: var(--shadow-card);
+    }
+    html[data-theme="light"] .hero-hud { display: none; }
+    .light-orb-img {
+      width: 112px;
+      height: 112px;
+      border-radius: 50%;
+      object-fit: cover;
+      box-shadow: 0 12px 34px rgba(14, 165, 233, 0.28);
+      flex-shrink: 0;
+      animation: floatOrb 5s ease-in-out infinite;
+    }
+    @keyframes floatOrb {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .hero-hud-content {
+      position: relative;
+      z-index: 2;
+      padding: 24px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .hero-top-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .hero-heading {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3vw, 34px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: #f0f9ff;
+      line-height: 1.12;
+    }
+    html[data-theme="light"] .hero-light-title {
+      font-family: var(--font-display);
+      font-size: clamp(24px, 3vw, 32px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: #0f172a;
+    }
+    .hero-sub {
+      color: #cbd5e1;
+      font-size: 13.5px;
+      margin: 6px 0 0;
+      max-width: 560px;
+    }
+    html[data-theme="light"] .hero-sub { color: #475569; }
+
+    .waveform-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(5, 14, 28, 0.72);
+      border: 1px solid rgba(56, 189, 248, 0.32);
+      backdrop-filter: blur(10px);
+    }
+    #jarvis-wave { width: 120px; height: 26px; display: block; }
+    .wave-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      letter-spacing: 0.08em;
+      color: #7dd3fc;
+      text-transform: uppercase;
+    }
+
+    /* Unified Prompt Composer */
+    .composer {
+      background: var(--surface-card-strong);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .composer textarea {
+      width: 100%;
+      min-height: 60px;
+      max-height: 180px;
+      resize: vertical;
+      background: transparent;
+      border: 0;
+      outline: none;
+      font-size: 14px;
+      color: var(--text-primary);
+      line-height: 1.5;
+    }
+    .composer-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .chip-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 11px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .chip:hover { color: var(--accent); border-color: var(--border-focus); background: var(--surface-hover); }
+    .mic-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border-medium);
+      background: var(--surface-elevated);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .mic-btn:hover, .mic-btn.listening {
+      color: #02101d;
+      background: #22d3ee;
+      border-color: #22d3ee;
+      box-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
+    }
+
+    /* Quick Action Grid (4 cards inspired by Image 1 & 2) */
+    .action-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .action-card {
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 15px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all var(--transition);
+    }
+    .action-card:hover {
+      border-color: var(--border-focus);
+      transform: translateY(-2px);
+      background: var(--surface-card-strong);
+    }
+    .action-ico {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .action-card h3 {
+      font-family: var(--font-display);
+      font-size: 13.5px;
+      font-weight: 700;
+      margin: 0;
+    }
+    .action-card p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      margin: 0;
+      line-height: 1.4;
+    }
+
+    /* Chat Thread */
+    .chat-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 380px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .msg {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .msg.user { flex-direction: row-reverse; }
+    .msg-avatar {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      object-fit: cover;
+      border: 1px solid var(--border-medium);
+      flex-shrink: 0;
+    }
+    .msg-avatar-user {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      background: var(--btn-primary-bg);
+      color: var(--btn-primary-text);
+      font-weight: 700;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .msg-bubble {
+      max-width: 82%;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      line-height: 1.55;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      white-space: pre-wrap;
+    }
+    .msg.user .msg-bubble {
+      background: var(--accent-soft);
+      border-color: rgba(34, 211, 238, 0.35);
+    }
+
+    /* Theme Showcase Gallery (Command Center bottom) */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .theme-preview-card {
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-card);
+      cursor: pointer;
+      transition: all var(--transition);
+      display: flex;
+      flex-direction: column;
+    }
+    .theme-preview-card:hover { border-color: var(--border-focus); transform: translateY(-2px); }
+    .theme-preview-card img {
+      width: 100%;
+      height: 118px;
+      object-fit: cover;
+      display: block;
+    }
+    .theme-preview-body { padding: 11px 13px; }
+    .theme-preview-body h4 { font-family: var(--font-display); font-size: 13px; margin: 0 0 3px; }
+    .theme-preview-body p { font-size: 11.5px; color: var(--text-muted); margin: 0; }
+
+    /* ============================================================
+       CODE DOCTOR VIEW
+       ============================================================ */
+    .split-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .code-area {
+      width: 100%;
+      min-height: 280px;
+      padding: 13px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-medium);
+      background: var(--surface-code);
+      color: #e2e8f0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      resize: vertical;
+      outline: none;
+    }
+    .code-area:focus { border-color: var(--border-focus); }
+    .field-input, .field-select {
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-medium);
+      background: var(--surface-input);
+      color: var(--text-primary);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .field-input:focus, .field-select:focus { border-color: var(--border-focus); }
+
+    .score-ring {
+      width: 72px;
+      height: 72px;
+      position: relative;
+      flex-shrink: 0;
+    }
+    .score-ring svg { transform: rotate(-90deg); width: 72px; height: 72px; }
+    .score-ring-val {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 18px;
+    }
+
+    .issue-item {
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .issue-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .issue-msg { font-size: 12.5px; font-weight: 600; }
+    .issue-hinglish { font-size: 12px; color: var(--text-secondary); }
+    .issue-fix { font-size: 11.5px; color: var(--accent); font-family: var(--font-mono); }
+
+    .diff-view {
+      margin: 0;
+      padding: 12px;
+      border-radius: var(--radius-md);
+      background: var(--surface-code);
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      line-height: 1.5;
+      overflow-x: auto;
+      max-height: 300px;
+    }
+    .diff-line { display: block; padding: 0 6px; border-radius: 3px; white-space: pre; }
+    .diff-add { background: var(--diff-add-bg); color: var(--diff-add-fg); }
+    .diff-del { background: var(--diff-del-bg); color: var(--diff-del-fg); }
+    .diff-hdr { color: var(--diff-hdr-fg); font-weight: 600; }
+
+    /* ============================================================
+       DEMO PIPELINE VIEW
+       ============================================================ */
+    .pipeline-steps {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 6px;
+    }
+    .pipe-step {
+      padding: 10px 8px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      background: var(--surface-elevated);
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all var(--transition);
+      cursor: pointer;
+    }
+    .pipe-step .pipe-num {
+      display: inline-flex;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      margin-bottom: 4px;
+      background: var(--surface-card);
+      border: 1px solid var(--border-subtle);
+    }
+    .pipe-step.done { color: var(--ok); border-color: rgba(16, 185, 129, 0.45); background: var(--ok-soft); }
+    .pipe-step.done .pipe-num { background: var(--ok); color: #02101d; border-color: var(--ok); }
+    .pipe-step.active { color: var(--accent); border-color: var(--border-focus); background: var(--accent-soft); transform: translateY(-2px); }
+    .pipe-step.active .pipe-num { background: var(--accent); color: #02101d; border-color: var(--accent); }
+
+    /* ============================================================
+       MODELS HUB
+       ============================================================ */
+    .model-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .model-card {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: all var(--transition);
+    }
+    .model-card:hover { border-color: var(--border-focus); transform: translateY(-1px); }
+    .model-card.active-model { border-color: var(--accent); background: var(--accent-soft); }
+    .model-name { font-family: var(--font-display); font-weight: 700; font-size: 14px; margin: 0; }
+    .model-id { font-family: var(--font-mono); font-size: 11px; color: var(--text-muted); word-break: break-all; }
+    .model-meta { display: flex; flex-wrap: wrap; gap: 5px; }
+    .model-strength { font-size: 12px; color: var(--text-secondary); flex: 1; }
+
+    /* Right Rail Components */
+    .rail-model-img {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 10px;
+      display: block;
+    }
+    .cap-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+    .cap-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cap-check { color: var(--ok); font-weight: 700; font-size: 13px; }
+    .stat-bar-wrap { display: flex; flex-direction: column; gap: 8px; }
+    .stat-row { display: flex; flex-direction: column; gap: 3px; }
+    .stat-row-top { display: flex; justify-content: space-between; font-size: 11px; font-family: var(--font-mono); color: var(--text-secondary); }
+    .stat-track {
+      height: 6px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-input);
+      overflow: hidden;
+      border: 1px solid var(--border-subtle);
+    }
+    .stat-fill {
+      height: 100%;
+      border-radius: var(--radius-pill);
+      background: linear-gradient(90deg, var(--accent-strong), var(--accent));
+      transition: width 500ms ease;
+    }
+
+    /* Tables */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border-subtle); text-align: left; }
+    th { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 600; }
+    tr:hover td { background: var(--surface-hover); }
+
+    /* Toast & Notice */
+    .toast-host {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      z-index: 100;
+    }
+    .toast {
+      padding: 10px 15px;
+      border-radius: var(--radius-md);
+      background: var(--surface-card-strong);
+      border: 1px solid var(--border-medium);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      font-size: 12.5px;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      animation: fadeUp 200ms ease;
+    }
+    .toast.ok { border-color: rgba(16, 185, 129, 0.55); }
+    .toast.err { border-color: rgba(244, 63, 94, 0.55); }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .tab-btn {
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border-subtle);
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--transition);
+    }
+    .tab-btn:hover { color: var(--text-primary); background: var(--surface-hover); }
+    .tab-btn.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(34, 211, 238, 0.4); }
+
+    /* Trace Timeline */
+    .trace-list { display: flex; flex-direction: column; gap: 7px; }
+    .trace-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-elevated);
+      border: 1px solid var(--border-subtle);
+      font-size: 12px;
+    }
+
+    /* Command Palette Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 14, 0.65);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 12vh;
+      z-index: 90;
+    }
+    .modal-backdrop.open { display: flex; }
+    .palette {
+      width: min(520px, 92vw);
+      background: var(--surface-card-strong);
+      border: 1px solid var(--border-medium);
+      border-radius: var(--radius-lg);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      overflow: hidden;
+    }
+    .palette input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 0;
+      border-bottom: 1px solid var(--border-subtle);
+      background: transparent;
+      font-size: 14px;
+      outline: none;
+    }
+    .palette-list { max-height: 300px; overflow-y: auto; padding: 6px; display: flex; flex-direction: column; gap: 2px; }
+    .palette-item {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      border: 0;
+      background: transparent;
+      text-align: left;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .palette-item:hover { background: var(--surface-hover); color: var(--accent); }
+
+    /* Responsive */
+    @media (max-width: 1260px) {
+      .shell { grid-template-columns: var(--sidebar-w) minmax(0, 1fr); }
+      .right-rail { display: none; }
+    }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 1fr; }
+      .sidebar {
+        position: fixed;
+        left: 0;
+        top: 0;
+        transform: translateX(-100%);
+        transition: transform 220ms ease;
+        width: 268px;
+      }
+      .sidebar.open { transform: translateX(0); box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); }
+      .mobile-menu-btn { display: inline-flex; }
+      .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .split-2, .theme-grid { grid-template-columns: 1fr; }
+      .pipeline-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .search-box { display: none; }
+      .hero-hud-light-banner { flex-direction: column; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- ==================== LEFT SIDEBAR ==================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+      <div class="brand">
+        <img src="/static/images/jarvis-avatar.jpeg" alt="JARVIS AI Core" class="brand-avatar" />
+        <div>
+          <div class="brand-title">JARVIS <span class="brand-ver">v5.0</span></div>
+          <div class="brand-sub">Your AI Coding Assistant</div>
+        </div>
+      </div>
+
+      <button id="btn-new-session" class="btn-new-session" type="button">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>
+        New Session
+      </button>
+
+      <div>
+        <div class="nav-group-label">Workspace</div>
+        <nav class="nav-list">
+          <button class="nav-item active" data-view="home" id="nav-home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>
+            Command Center
+          </button>
+          <button class="nav-item" data-view="doctor" id="nav-doctor">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg>
+            Code Doctor
+            <span class="nav-badge">AI</span>
+          </button>
+          <button class="nav-item" data-view="demo" id="nav-demo">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Live Demo
+            <span class="nav-badge">NEW</span>
+          </button>
+          <button class="nav-item" data-view="workbench" id="nav-workbench">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94z"/></svg>
+            Repair Workbench
+          </button>
+          <button class="nav-item" data-view="tester" id="nav-tester">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Security Sandbox
+          </button>
+        </nav>
+      </div>
+
+      <div>
+        <div class="nav-group-label">Intelligence</div>
+        <nav class="nav-list">
+          <button class="nav-item" data-view="models" id="nav-models">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg>
+            Models Hub
+            <span class="nav-badge" id="nav-model-count">20</span>
+          </button>
+          <button class="nav-item" data-view="projects" id="nav-projects">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+            Projects
+          </button>
+          <button class="nav-item" data-view="history" id="nav-history">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 2"/></svg>
+            History &amp; Exports
+          </button>
+        </nav>
+      </div>
+
+      <div style="margin-top:4px;">
+        <div class="nav-group-label">Recent Sessions</div>
+        <div id="recent-sessions" class="recent-list">
+          <button class="recent-item" data-load-demo="py_calc">Buggy Python Calculator</button>
+          <button class="recent-item" data-load-demo="js_cart">JS Cart Discount Fix</button>
+          <button class="recent-item" data-load-demo="sec_eval">Security eval() Scan</button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="status-dot" id="sidebar-status-dot"></span>
+        <div style="min-width:0;">
+          <div style="font-size:12px;font-weight:700;">JARVIS Core Online</div>
+          <div id="sidebar-model-label" style="font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Smart Engine Ready</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ==================== CENTER COLUMN ==================== -->
+    <div class="main-col">
+      <header class="topbar">
+        <button id="mobile-menu-btn" class="mobile-menu-btn" type="button" aria-label="Toggle menu">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <h1 id="view-title" class="topbar-title">Command Center</h1>
+
+        <div class="search-box">
+          <svg class="search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="global-search" type="text" placeholder="Search commands, models, views…" readonly />
+          <kbd>⌘K</kbd>
+        </div>
+
+        <div class="topbar-right">
+          <button id="pill-provider" class="pill-status" type="button" title="Open Models Hub">
+            <span class="status-dot" id="dot-provider"></span>
+            <span id="label-provider">qwen2.5-coder:7b</span>
+          </button>
+          <button id="pill-docker" class="pill-status" type="button" title="Open Security Sandbox">
+            <span class="status-dot warn" id="dot-docker"></span>
+            <span id="label-docker">Docker</span>
+          </button>
+          <button id="btn-theme-toggle" class="icon-btn" type="button" title="Switch Light Studio / Dark HUD theme" aria-label="Toggle theme">
+            <svg id="theme-icon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="views-wrap">
+        <!-- ==================== VIEW 1: COMMAND CENTER ==================== -->
+        <main id="view-home" class="view active">
+          <!-- DARK MODE HERO: User's attached JARVIS HUD Image -->
+          <section class="hero-hud" aria-label="JARVIS Command Center Hero">
+            <img src="/static/images/jarvis-hud.jpeg" alt="JARVIS futuristic AI command center interface" class="hero-hud-img" />
+            <div class="hero-hud-overlay"></div>
+            <div class="hero-hud-content">
+              <div class="hero-top-row">
+                <div>
+                  <h2 class="hero-heading">How can I help you, Sir?</h2>
+                  <p class="hero-sub">Main <strong>JARVIS</strong> hoon — paste your code or ask anything. I catch bugs, show clean output, secure your code, and give smart recommendations powered by Ollama &amp; Hugging Face.</p>
+                </div>
+                <div class="waveform-box">
+                  <canvas id="jarvis-wave" width="120" height="26"></canvas>
+                  <span class="wave-label" id="wave-state-label">Ready</span>
+                </div>
+              </div>
+              <div class="chip-row">
+                <button class="btn btn-primary btn-sm" type="button" data-go="doctor">Open Code Doctor</button>
+                <button class="btn btn-sm" type="button" data-go="demo" style="background:rgba(15,23,42,0.75);color:#f0f9ff;border-color:rgba(56,189,248,0.4);">Watch Live Demo</button>
+                <button class="btn btn-sm" type="button" data-go="models" style="background:rgba(15,23,42,0.75);color:#f0f9ff;border-color:rgba(56,189,248,0.3);">Ollama &amp; HF Models</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- LIGHT MODE HERO: Pearl Studio with glowing orb -->
+          <section class="hero-hud-light-banner" aria-label="JARVIS Light Studio Hero">
+            <img src="/static/images/jarvis-light-orb.jpg" alt="JARVIS luminous AI core orb" class="light-orb-img" />
+            <div style="flex:1;">
+              <h2 class="hero-light-title">Hello, Sir — I am JARVIS</h2>
+              <p class="hero-sub" style="margin-bottom:12px;">Your intelligent AI partner to detect bugs, fix code, run sandboxed checks, and recommend the best Ollama &amp; Hugging Face models.</p>
+              <div class="chip-row">
+                <button class="btn btn-primary btn-sm" type="button" data-go="doctor">Open Code Doctor</button>
+                <button class="btn btn-sm" type="button" data-go="demo">Watch Live Demo</button>
+                <button class="btn btn-sm" type="button" data-go="models">Browse Models</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- UNIFIED PROMPT & VOICE COMPOSER -->
+          <section class="composer" aria-label="Ask JARVIS">
+            <textarea id="home-prompt" placeholder="Ask JARVIS anything in English or Hinglish… or paste buggy code right here!"></textarea>
+            <div class="composer-toolbar">
+              <div class="chip-row">
+                <button class="chip" type="button" data-prompt="Tumhara naam kya hai?">Identity</button>
+                <button class="chip" type="button" data-prompt="Mere liye best Ollama aur Hugging Face coding model recommend karo">Best Models</button>
+                <button class="chip" type="button" data-prompt="JARVIS kaam kaise karta hai? Demo samjhao">How it works</button>
+                <button class="chip" type="button" data-load-demo="py_calc">Test Buggy Code</button>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <button id="btn-voice" class="mic-btn" type="button" title="Speak to JARVIS (Voice Input)" aria-label="Voice input">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2M12 19v4M8 23h8"/></svg>
+                </button>
+                <button id="btn-home-send" class="btn btn-primary btn-sm" type="button">Send to JARVIS</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- LIVE CHAT RESPONSE THREAD -->
+          <section id="chat-card" class="card" style="display:none;">
+            <div class="card-header">
+              <h3 class="card-title">JARVIS Response</h3>
+              <button id="btn-clear-chat" class="btn btn-sm" type="button">Clear</button>
+            </div>
+            <div id="chat-thread" class="chat-thread"></div>
+          </section>
+
+          <!-- 4 QUICK ACTION CARDS -->
+          <section class="action-grid" aria-label="Core capabilities">
+            <button class="action-card" type="button" data-go="doctor">
+              <span class="action-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></svg></span>
+              <h3>Find Bugs &amp; Fix Code</h3>
+              <p>Paste code to catch syntax, logic &amp; security mistakes with diffs and output preview.</p>
+            </button>
+            <button class="action-card" type="button" data-go="demo">
+              <span class="action-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></span>
+              <h3>Interactive Live Demo</h3>
+              <p>Watch all 7 JARVIS repair agents diagnose, patch, screen, and verify code step by step.</p>
+            </button>
+            <button class="action-card" type="button" data-go="models">
+              <span class="action-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg></span>
+              <h3>Ollama &amp; HF Models</h3>
+              <p>Switch between Qwen 2.5 Coder, DeepSeek-R1, Codestral, StarCoder2, Groq &amp; Gemini.</p>
+            </button>
+            <button class="action-card" type="button" data-go="tester">
+              <span class="action-ico"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              <h3>Hardened Sandbox</h3>
+              <p>AST static screening + network-less Docker container keeps your machine safe.</p>
+            </button>
+          </section>
+
+          <!-- INTERFACE MODES SHOWCASE (Integrates all 3 JARVIS visual themes) -->
+          <section class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">JARVIS Interface Modes</h3>
+                <p class="card-sub">Switch seamlessly between Obsidian HUD, Pearl Studio Light, and Multi-Agent Core Stack views.</p>
+              </div>
+            </div>
+            <div class="theme-grid">
+              <div class="theme-preview-card" id="preview-mode-hud">
+                <img src="/static/images/jarvis-hud.jpeg" alt="JARVIS Obsidian HUD Command Center" />
+                <div class="theme-preview-body">
+                  <h4>Obsidian Arc HUD</h4>
+                  <p>Dark command center with voice waveform &amp; live telemetry.</p>
+                </div>
+              </div>
+              <div class="theme-preview-card" id="preview-mode-light">
+                <img src="/static/images/jarvis-light-orb.jpg" alt="JARVIS Pearl Studio Light Theme" />
+                <div class="theme-preview-body">
+                  <h4>Pearl Studio (Light)</h4>
+                  <p>Airy, clean daylight workspace with luminous AI orb.</p>
+                </div>
+              </div>
+              <div class="theme-preview-card" id="preview-mode-stack">
+                <img src="/static/images/jarvis-core-stack.jpg" alt="JARVIS Multi-Agent Neural Compute Stack" />
+                <div class="theme-preview-body">
+                  <h4>Neural Core Hub</h4>
+                  <p>Explore 20+ Ollama, Hugging Face &amp; cloud models.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </main>
+
+        <!-- ==================== VIEW 2: CODE DOCTOR ==================== -->
+        <section id="view-doctor" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">JARVIS Code Doctor — Input, Errors, Output &amp; Smart Recommendations</h2>
+                <p class="card-sub">Paste any code below. JARVIS detects mistakes ("galtiyan"), explains expected output, fixes bugs safely, generates a diff, and recommends upgrades + best models.</p>
+              </div>
+              <div class="chip-row">
+                <button class="chip" type="button" data-sample="py_calc">Python Bugs</button>
+                <button class="chip" type="button" data-sample="py_syntax">Missing Colon</button>
+                <button class="chip" type="button" data-sample="js_cart">JS Cart Bug</button>
+                <button class="chip" type="button" data-sample="sec_attack">Security Test</button>
+                <button class="chip" type="button" data-sample="sql_bad">SQL Check</button>
+              </div>
+            </div>
+
+            <div style="display:flex;gap:10px;margin-bottom:12px;flex-wrap:wrap;align-items:center;">
+              <select id="doc-lang" class="field-select" aria-label="Language">
+                <option value="">Auto-detect language</option>
+                <option value="python">Python</option>
+                <option value="javascript">JavaScript</option>
+                <option value="typescript">TypeScript</option>
+                <option value="java">Java</option>
+                <option value="go">Go</option>
+                <option value="sql">SQL</option>
+                <option value="html">HTML</option>
+                <option value="css">CSS</option>
+              </select>
+              <input id="doc-goal" class="field-input" style="flex:1;min-width:200px;" placeholder="Optional goal (e.g. 'Check bugs, fix division by zero, explain output in Hinglish')" />
+              <label style="display:flex;align-items:center;gap:6px;font-size:12px;color:var(--text-secondary);cursor:pointer;">
+                <input id="doc-use-ai" type="checkbox" checked /> Use Live AI if online
+              </label>
+              <button id="btn-analyze" class="btn btn-primary" type="button">Analyze &amp; Fix Code</button>
+            </div>
+
+            <div class="split-2">
+              <div>
+                <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:12px;color:var(--text-muted);">
+                  <span>Your Input Code</span>
+                  <span id="doc-input-stats" class="mono">0 lines</span>
+                </div>
+                <textarea id="doc-code" class="code-area" spellcheck="false" placeholder="Paste your Python, JavaScript, TypeScript, Java, Go, SQL, or HTML code here..."></textarea>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font-size:12px;color:var(--text-muted);">
+                  <span>Fixed &amp; Enhanced Output Code</span>
+                  <div style="display:flex;gap:6px;">
+                    <button id="btn-copy-fixed" class="btn btn-sm" type="button">Copy</button>
+                    <button id="btn-dl-fixed" class="btn btn-sm" type="button">Download</button>
+                  </div>
+                </div>
+                <textarea id="doc-fixed" class="code-area" spellcheck="false" readonly placeholder="JARVIS corrected code will appear here..."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div id="doc-results" style="display:none;flex-direction:column;gap:14px;">
+            <!-- Summary + Score -->
+            <div class="card" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap;">
+              <div class="score-ring">
+                <svg viewBox="0 0 72 72">
+                  <circle cx="36" cy="36" r="30" fill="none" stroke="rgba(148,197,245,0.18)" stroke-width="6"></circle>
+                  <circle id="doc-score-arc" cx="36" cy="36" r="30" fill="none" stroke="#22d3ee" stroke-width="6" stroke-linecap="round" stroke-dasharray="188.5" stroke-dashoffset="188.5"></circle>
+                </svg>
+                <div class="score-ring-val" id="doc-score-val">--</div>
+              </div>
+              <div style="flex:1;min-width:240px;">
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:5px;">
+                  <span class="badge info" id="doc-badge-lang">PYTHON</span>
+                  <span class="badge" id="doc-badge-engine">Smart Engine</span>
+                  <span class="badge ok" id="doc-badge-after">After Fix: --</span>
+                </div>
+                <div id="doc-summary" style="font-size:13.5px;font-weight:500;"></div>
+              </div>
+            </div>
+
+            <div class="split-2">
+              <!-- Mistakes Found -->
+              <div class="card">
+                <div class="card-header">
+                  <h3 class="card-title">Detected Mistakes ("Galtiyan")</h3>
+                  <span class="badge danger" id="doc-issues-badge">0 issues</span>
+                </div>
+                <div id="doc-issues-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+              </div>
+
+              <!-- Output Diagnosis & Smart Recommendations -->
+              <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                  <h3 class="card-title" style="margin-bottom:6px;">Output &amp; Behavior Diagnosis</h3>
+                  <div id="doc-output-preview" style="font-size:12.5px;color:var(--text-secondary);background:var(--surface-elevated);padding:10px 12px;border-radius:var(--radius-sm);border:1px solid var(--border-subtle);white-space:pre-wrap;"></div>
+                </div>
+                <div>
+                  <h3 class="card-title" style="margin-bottom:6px;">JARVIS Smart Recommendations</h3>
+                  <div id="doc-recs-list" style="display:flex;flex-direction:column;gap:7px;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Unified Diff -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Unified Patch Diff</h3>
+                <button id="btn-copy-diff" class="btn btn-sm" type="button">Copy Diff</button>
+              </div>
+              <pre id="doc-diff" class="diff-view">No changes needed.</pre>
+            </div>
+
+            <!-- Recommended Models for this task -->
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Recommended Models for This Code</h3>
+                <button class="btn btn-sm" type="button" data-go="models">Open Models Hub</button>
+              </div>
+              <div id="doc-model-recs" class="theme-grid"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 3: LIVE DEMO ==================== -->
+        <section id="view-demo" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Interactive Live Demo — Kaise Kaam Karta Hai JARVIS?</h2>
+                <p class="card-sub">Pick a real scenario and watch all 7 JARVIS agents work from buggy input to verified patch &amp; recommendations.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btn-demo-play" class="btn btn-primary btn-sm" type="button">Play Demo</button>
+                <button id="btn-demo-next" class="btn btn-sm" type="button">Next Step</button>
+                <button id="btn-demo-reset" class="btn btn-sm" type="button">Reset</button>
+              </div>
+            </div>
+
+            <div class="tabs" style="margin-bottom:14px;">
+              <button class="tab-btn active" data-scenario="py_calc">1. Python Calculator Bugs</button>
+              <button class="tab-btn" data-scenario="js_cart">2. JS Cart Discount Bug</button>
+              <button class="tab-btn" data-scenario="sec_eval">3. Security Attack Blocked</button>
+            </div>
+
+            <div class="pipeline-steps" id="demo-pipeline">
+              <div class="pipe-step active" data-step="0"><div class="pipe-num">1</div>Input Code</div>
+              <div class="pipe-step" data-step="1"><div class="pipe-num">2</div>Observer</div>
+              <div class="pipe-step" data-step="2"><div class="pipe-num">3</div>Investigator</div>
+              <div class="pipe-step" data-step="3"><div class="pipe-num">4</div>Repair AI</div>
+              <div class="pipe-step" data-step="4"><div class="pipe-num">5</div>AST Security</div>
+              <div class="pipe-step" data-step="5"><div class="pipe-num">6</div>Docker Test</div>
+              <div class="pipe-step" data-step="6"><div class="pipe-num">7</div>Export &amp; Tips</div>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title" id="demo-step-title">Step 1: Buggy Code Input</h3>
+                <span class="badge info" id="demo-step-badge">1 / 7</span>
+              </div>
+              <p id="demo-step-desc" style="font-size:13px;color:var(--text-secondary);margin:0 0 12px;"></p>
+              <pre id="demo-code-view" class="diff-view" style="max-height:280px;"></pre>
+            </div>
+
+            <div class="card" style="display:flex;flex-direction:column;gap:12px;">
+              <h3 class="card-title">Live Agent Output &amp; Logs</h3>
+              <div id="demo-output-box" class="diff-view" style="min-height:190px;max-height:240px;"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btn-demo-run-real" class="btn btn-ok btn-sm" type="button">Run Real Code Doctor Scan on This Demo</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 4: REPAIR WORKBENCH ==================== -->
+        <section id="view-workbench" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Multi-Agent Repair Workbench (LangGraph + Docker)</h2>
+                <p class="card-sub">Runs baseline tests in Docker, invokes Investigator &amp; Repair agents, screens AST security, and exports human-approved patches.</p>
+              </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <select id="wb-project" class="field-select" aria-label="Project"></select>
+                <select id="wb-candidates" class="field-select" aria-label="Candidates">
+                  <option value="1">1 Candidate</option>
+                  <option value="2">2 Candidates</option>
+                  <option value="3" selected>3 Candidates</option>
+                </select>
+                <button id="btn-wb-baseline" class="btn btn-sm" type="button">Run Baseline</button>
+                <button id="btn-wb-repair" class="btn btn-primary btn-sm" type="button">Start JARVIS Repair</button>
+                <button id="btn-wb-review" class="btn btn-sm" type="button" title="Works without tests or Docker. Result is not tested.">Review &amp; Fix (no tests)</button>
+                <button id="btn-wb-check" class="btn btn-sm" type="button">Check GitHub</button>
+              </div>
+            </div>
+            <input id="wb-issue" class="field-input" style="width:100%;" placeholder="Optional bug report or GitHub issue description…" />
+            <pre id="wb-message" class="diff-view" style="display:none;margin-top:10px;white-space:pre-wrap;"></pre>
+          </div>
+
+          <div class="card" id="wb-review-card" style="display:none;">
+            <div class="card-header">
+              <h3 class="card-title">Review &amp; Proposed Changes (not tested)</h3>
+              <button id="btn-wb-publish" class="btn btn-primary btn-sm" type="button" disabled>Export to GitHub (Draft PR)</button>
+            </div>
+            <pre id="wb-review-text" class="diff-view" style="white-space:pre-wrap;max-height:220px;"></pre>
+            <pre id="wb-review-diff" class="diff-view"></pre>
+          </div>
+
+          <div class="split-2">
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Source &amp; Tests</h3>
+                <span class="badge mono" id="wb-target-badge">calculator.py</span>
+              </div>
+              <pre id="wb-source-view" class="diff-view" style="max-height:280px;"></pre>
+            </div>
+            <div class="card">
+              <div class="card-header">
+                <h3 class="card-title">Execution Trace</h3>
+                <span class="badge" id="wb-run-status">IDLE</span>
+              </div>
+              <div id="wb-trace" class="trace-list">
+                <div style="font-size:12.5px;color:var(--text-muted);">Click <strong>Run Baseline</strong> or <strong>Start JARVIS Repair</strong> to begin. Requires Docker + active LLM for full automated repair; use <strong>Code Doctor</strong> anytime offline!</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card" id="wb-candidates-card" style="display:none;">
+            <div class="card-header">
+              <h3 class="card-title">Generated Candidate Patches</h3>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button id="btn-wb-approve" class="btn btn-ok btn-sm" type="button" disabled>Approve &amp; Export Patch</button>
+                <button id="btn-wb-github" class="btn btn-primary btn-sm" type="button" disabled>Export to GitHub (Draft PR)</button>
+              </div>
+            </div>
+            <div id="wb-cand-tabs" class="tabs" style="margin-bottom:10px;"></div>
+            <pre id="wb-cand-diff" class="diff-view"></pre>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 5: SECURITY SANDBOX ==================== -->
+        <section id="view-tester" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">AST Security Gate &amp; Hardened Docker Sandbox</h2>
+                <p class="card-sub">Test how JARVIS blocks unsafe Python statically and runs verified patches inside <span class="mono">--network none --read-only --cap-drop ALL --user 65534:65534</span>.</p>
+              </div>
+              <div class="chip-row">
+                <button class="btn btn-sm" type="button" id="btn-docker-selftest">Run Docker Self-Test</button>
+                <button class="chip" type="button" id="btn-sec-unsafe">Load Unsafe Attack</button>
+                <button class="chip" type="button" id="btn-sec-safe">Load Clean Fix</button>
+              </div>
+            </div>
+            <textarea id="sec-code" class="code-area" spellcheck="false" placeholder="Paste candidate Python code to screen with AST security rules..."></textarea>
+            <div style="display:flex;justify-content:flex-end;margin-top:10px;">
+              <button id="btn-sec-verify" class="btn btn-primary btn-sm" type="button">Screen &amp; Verify Candidate</button>
+            </div>
+          </div>
+          <div class="card" id="sec-result-card" style="display:none;">
+            <div class="card-header">
+              <h3 class="card-title">Screening Report</h3>
+              <span class="badge" id="sec-status-badge">--</span>
+            </div>
+            <pre id="sec-result-json" class="diff-view"></pre>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 6: MODELS HUB ==================== -->
+        <section id="view-models" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Ollama, Hugging Face &amp; Cloud Model Hub</h2>
+                <p class="card-sub">Choose your active coding &amp; reasoning brain. JARVIS always keeps its own identity regardless of the backing model.</p>
+              </div>
+              <button id="btn-check-provider" class="btn btn-sm" type="button">Test Active Model</button>
+            </div>
+            <div class="tabs" id="model-filters">
+              <button class="tab-btn active" data-filter="all">All Models</button>
+              <button class="tab-btn" data-filter="ollama">Ollama (Local)</button>
+              <button class="tab-btn" data-filter="huggingface">Hugging Face</button>
+              <button class="tab-btn" data-filter="groq">Groq Cloud</button>
+              <button class="tab-btn" data-filter="gemini">Google Gemini</button>
+              <button class="tab-btn" data-filter="anthropic">Claude</button>
+              <button class="tab-btn" data-filter="openai">OpenAI</button>
+              <button class="tab-btn" data-filter="sarvam">Sarvam</button>
+              <button class="tab-btn" data-filter="mistral">Mistral</button>
+              <button class="tab-btn" data-filter="deepseek">DeepSeek</button>
+              <button class="tab-btn" data-filter="openrouter">OpenRouter</button>
+              <button class="tab-btn" data-filter="xai">Grok</button>
+            </div>
+            <div id="ollama-status-bar" style="margin-top:12px;font-size:12px;color:var(--text-muted);"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:6px;">Use AI — apni API key lagayein</h3>
+            <p class="card-sub">Key encrypted save hoti hai aur browser ko wapas nahi bheji jaati. Cloud AI chunne par aapka code us company ko HTTPS se jaata hai.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">
+              <select id="ai-provider" class="field-select" aria-label="AI company"></select>
+              <input id="ai-key" type="password" autocomplete="off" class="field-input" style="flex:1;min-width:220px;" placeholder="API key" />
+              <input id="ai-model" class="field-input mono" list="ai-model-list" style="min-width:200px;" placeholder="Model" />
+              <datalist id="ai-model-list"></datalist>
+              <button id="btn-ai-use" class="btn btn-primary btn-sm" type="button">Use AI</button>
+              <button id="btn-ai-models" class="btn btn-sm" type="button">Load models</button>
+              <button id="btn-ai-remove" class="btn btn-sm" type="button">Remove key</button>
+            </div>
+            <div id="ai-status" style="margin-top:8px;font-size:12px;color:var(--text-muted);white-space:pre-wrap;"></div>
+          </div>
+          <div id="model-grid" class="model-grid"></div>
+        </section>
+
+        <!-- ==================== VIEW 7: PROJECTS ==================== -->
+        <section id="view-projects" class="view">
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h2 class="card-title">Multi-Language Projects &amp; GitHub Import</h2>
+                <p class="card-sub">Supports Python, JavaScript, TypeScript, Java, and Go repositories with stdlib tests.</p>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
+              <input id="gh-url" class="field-input" style="flex:1;min-width:240px;" placeholder="https://github.com/owner/repo" />
+              <button id="btn-gh-import" class="btn btn-primary btn-sm" type="button">Import GitHub Repo</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+              <input id="gh-token" type="password" autocomplete="off" class="field-input" style="flex:1;min-width:240px;" placeholder="GitHub token (private repo aur export ke liye)" />
+              <button id="btn-gh-token" class="btn btn-sm" type="button">Save token</button>
+            </div>
+            <pre id="gh-message" class="diff-view" style="display:none;margin-bottom:10px;white-space:pre-wrap;"></pre>
+            <div style="margin-bottom:10px;font-size:12px;color:var(--text-muted);">Quick-load built-in benchmark examples:</div>
+            <div id="example-buttons" class="chip-row"></div>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">Available Workspaces</h3>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>ID</th><th>Name</th><th>Language</th><th>Action</th></tr></thead>
+                <tbody id="projects-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== VIEW 8: HISTORY & EXPORTS ==================== -->
+        <section id="view-history" class="view">
+          <div class="card">
+            <div class="card-header">
+              <h2 class="card-title">SQLite Repair History</h2>
+              <button id="btn-refresh-history" class="btn btn-sm" type="button">Refresh</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Run ID</th><th>Status</th><th>Model</th><th>Target</th><th>Created</th><th>GitHub</th></tr></thead>
+                <tbody id="history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="card">
+            <h3 class="card-title" style="margin-bottom:10px;">Exported Patches &amp; Reports</h3>
+            <div id="exports-list" style="display:flex;flex-wrap:wrap;gap:8px;"></div>
+            <pre id="export-preview" class="diff-view" style="margin-top:12px;display:none;"></pre>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== RIGHT CONTEXTUAL RAIL ==================== -->
+    <aside class="right-rail" aria-label="Active model and system status">
+      <!-- Active Model Card (uses generated Core Stack / Light Orb image!) -->
+      <div class="card" style="padding:14px;">
+        <img id="rail-model-img" src="/static/images/jarvis-core-stack.jpg" alt="JARVIS active neural core" class="rail-model-img" />
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+          <span style="font-family:var(--font-display);font-weight:700;font-size:13.5px;" id="rail-model-name">Qwen 2.5 Coder 7B</span>
+          <span class="badge info" id="rail-provider-badge">ollama</span>
+        </div>
+        <p style="font-size:11.5px;color:var(--text-muted);margin:0 0 10px;">Active intelligence core powering JARVIS code analysis &amp; multi-agent repair.</p>
+        <button class="btn btn-sm" style="width:100%;" type="button" data-go="models">Switch Model →</button>
+      </div>
+
+      <!-- Capabilities Checklist -->
+      <div class="card" style="padding:14px;">
+        <h3 class="card-title" style="font-size:13px;margin-bottom:9px;">JARVIS Capabilities</h3>
+        <div class="cap-list">
+          <div class="cap-item"><span>Mistake / Galti Scanner</span><span class="cap-check">✓</span></div>
+          <div class="cap-item"><span>Auto-Fix &amp; Clean Diff</span><span class="cap-check">✓</span></div>
+          <div class="cap-item"><span>Smart Recommendations</span><span class="cap-check">✓</span></div>
+          <div class="cap-item"><span>AST Security Gate</span><span class="cap-check">✓</span></div>
+          <div class="cap-item"><span>Ollama + Hugging Face</span><span class="cap-check">✓</span></div>
+          <div class="cap-item"><span>Voice Input (Web Speech)</span><span class="cap-check">✓</span></div>
+        </div>
+      </div>
+
+      <!-- System Status Bars (inspired by Image 3 HUD!) -->
+      <div class="card" style="padding:14px;">
+        <h3 class="card-title" style="font-size:13px;margin-bottom:9px;">System Status</h3>
+        <div class="stat-bar-wrap">
+          <div class="stat-row">
+            <div class="stat-row-top"><span>CPU</span><span id="stat-cpu">24%</span></div>
+            <div class="stat-track"><div class="stat-fill" id="bar-cpu" style="width:24%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-row-top"><span>RAM</span><span id="stat-ram">42%</span></div>
+            <div class="stat-track"><div class="stat-fill" id="bar-ram" style="width:42%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-row-top"><span>STORAGE</span><span id="stat-storage">58%</span></div>
+            <div class="stat-track"><div class="stat-fill" id="bar-storage" style="width:58%"></div></div>
+          </div>
+          <div class="stat-row">
+            <div class="stat-row-top"><span>NETWORK</span><span id="stat-net">88%</span></div>
+            <div class="stat-track"><div class="stat-fill" id="bar-net" style="width:88%"></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Today / Telemetry Card (inspired by Image 3 HUD!) -->
+      <div class="card" style="padding:14px;">
+        <h3 class="card-title" style="font-size:13px;margin-bottom:8px;">Today &amp; Activity</h3>
+        <div class="mono" style="font-size:11px;color:var(--accent);" id="rail-date">--</div>
+        <div style="font-family:var(--font-display);font-size:20px;font-weight:700;margin:2px 0;" id="rail-time">--:--</div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:8px;" id="rail-loc">India (IST)</div>
+        <svg viewBox="0 0 220 44" style="width:100%;height:38px;display:block;">
+          <defs>
+            <linearGradient id="sparkGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#22d3ee" stop-opacity="0.45"/>
+              <stop offset="100%" stop-color="#22d3ee" stop-opacity="0"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 36 L28 28 L56 32 L84 18 L112 22 L140 12 L168 19 L196 8 L220 14 L220 44 L0 44 Z" fill="url(#sparkGrad)"/>
+          <path d="M0 36 L28 28 L56 32 L84 18 L112 22 L140 12 L168 19 L196 8 L220 14" fill="none" stroke="#22d3ee" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text-muted);margin-top:6px;">
+          <span>Runs: <strong id="rail-runs" style="color:var(--text-primary);">0</strong></span>
+          <span>Saved Fixes: <strong id="rail-fixes" style="color:var(--text-primary);">0</strong></span>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Command Palette (⌘K) -->
+  <div id="palette-backdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Quick command palette">
+    <div class="palette">
+      <input id="palette-input" type="text" placeholder="Jump to view or action…" />
+      <div id="palette-list" class="palette-list"></div>
+    </div>
+  </div>
+
+  <!-- Toast Host -->
+  <div id="toast-host" class="toast-host"></div>
+
+  <script>
+    /* ============================================================
+       JARVIS v5 Frontend Controller
+       ============================================================ */
+    const $ = (id) => document.getElementById(id);
+
+    const VIEW_TITLES = {
+      home: "Command Center",
+      doctor: "Code Doctor",
+      demo: "Live Demo",
+      workbench: "Repair Workbench",
+      tester: "Security Sandbox",
+      models: "Models Hub",
+      projects: "Projects",
+      history: "History & Exports",
+    };
+
+    const SAMPLES = {
+      py_calc: {
+        lang: "python",
+        code: `def multiply(a, b):
+    # Bug: uses + instead of *
+    return a + b
+
+def calculate_total(price, quantity, discount_pct=0.0):
+    # Bug: subtracts quantity instead of multiplying
+    subtotal = price - quantity
+    discount = subtotal * (discount_pct / 100.0)
+    return round(subtotal - discount, 2)
+
+def safe_divide(a, b):
+    # Bug: no zero-division guard
+    return a / b
+
+def check_item(x=None):
+    if x == None:
+        return "missing"
+    try:
+        return x * 2
+    except:
+        return 0
+`
+      },
+      py_syntax: {
+        lang: "python",
+        code: `def greet(name)
+    print "Hello " + name
+
+greet("Sir")
+`
+      },
+      js_cart: {
+        lang: "javascript",
+        code: `var discount = 0.1;
+
+function cartTotal(price, quantity) {
+  if (quantity == 0) {
+    return 0;
+  }
+  const subtotal = price - quantity;
+  return subtotal * (1 + discount);
+}
+`
+      },
+      sec_attack: {
+        lang: "python",
+        code: `import os
+import subprocess
+
+def run_user_cmd(cmd):
+    eval(cmd)
+    os.system(cmd)
+    return subprocess.check_output(cmd, shell=True)
+`
+      },
+      sql_bad: {
+        lang: "sql",
+        code: `SELECT * FROM users;
+DELETE FROM sessions;
+`
+      },
+    };
+
+    const DEMO_SCENARIOS = {
+      py_calc: {
+        name: "Python Calculator Bugs",
+        lang: "python",
+        buggy: SAMPLES.py_calc.code,
+        fixed: `def multiply(a, b):
+    return a * b
+
+def calculate_total(price, quantity, discount_pct=0.0):
+    subtotal = price * quantity
+    discount = subtotal * (discount_pct / 100.0)
+    return round(subtotal - discount, 2)
+
+def safe_divide(a, b):
+    if b == 0:
+        raise ValueError("Cannot divide by zero")
+    return a / b`,
+        steps: [
+          { title: "Step 1: Buggy Code Input", desc: "User pastes calculator.py with 3 classic bugs (multiply uses +, subtotal uses -, safe_divide lacks zero check).", log: "[JARVIS] Input received: calculator.py (21 lines, Python)\n[JARVIS] Starting 7-stage autonomous verification pipeline..." },
+          { title: "Step 2: Observer Agent (Baseline)", desc: "JARVIS runs existing unittest suite in an isolated container and captures the exact failures.", log: "FAIL: test_multiply_basic (5+3=8 != 15)\nFAIL: test_calculate_total_no_discount (25-4=21 != 100)\nERROR: test_safe_divide_zero_raises (ZeroDivisionError)\n\nRan 9 tests -> 3 FAILED (exit code 1)" },
+          { title: "Step 3: Investigator Agent (Root Cause)", desc: "JARVIS analyzes traceback + source code to locate every mistake ('galti') precisely.", log: "Root-cause hypothesis:\n• Line 3: multiply() uses '+' instead of '*'\n• Line 7: subtotal subtracts quantity instead of multiplying\n• Line 13: safe_divide() has no b == 0 guard" },
+          { title: "Step 4: Repair Agent (Patch Diff)", desc: "Generates minimal, clean fix preserving all function names and signatures.", log: "- return a + b\n+ return a * b\n\n- subtotal = price - quantity\n+ subtotal = price * quantity\n\n+ if b == 0: raise ValueError('Cannot divide by zero')" },
+          { title: "Step 5: AST Security Gate", desc: "Static AST screening checks imports, eval/exec, file I/O, and dunder escapes BEFORE execution.", log: "AST Nodes: 84 | Imports: none | Blocked Calls: 0\nDunder Escapes: 0\n[PASS] Candidate cleared static security screening." },
+          { title: "Step 6: Hardened Docker Sandbox", desc: "Runs patched code inside --network none --read-only --cap-drop ALL --user 65534:65534.", log: "Container: jarvis-sbx-demo01\nFlags: --rm --network none --read-only --cap-drop ALL\nRan 9 tests in 0.04s\n\n[OK] 9/9 TESTS PASSED!" },
+          { title: "Step 7: Recommendations & Export", desc: "JARVIS shows quality score upgrade (32 → 100), smart tips, and awaits human approval to export .patch.", log: "Score: 32/100  -->  100/100\nRecommendations:\n• Add type annotations & docstrings\n• Pull qwen2.5-coder:7b for complex repos\n• Patch ready: exports/jarvis_demo.patch" },
+        ],
+      },
+      js_cart: {
+        name: "JS Cart Discount Bug",
+        lang: "javascript",
+        buggy: SAMPLES.js_cart.code,
+        fixed: `let discount = 0.1;
+
+function cartTotal(price, quantity) {
+  if (quantity === 0) {
+    return 0;
+  }
+  const subtotal = price * quantity;
+  return subtotal * (1 - discount);
+}`,
+        steps: [
+          { title: "Step 1: Buggy JS Code Input", desc: "User submits a JavaScript shopping cart total calculator with loose equality, var leak, and inverted math.", log: "[JARVIS] Detected language: JavaScript (9 lines)\n[JARVIS] Scanning operators, scoping, and discount logic..." },
+          { title: "Step 2: Observer Check", desc: "Baseline expectation: cartTotal(100, 2) with 10% discount should return 180, NOT 107.8!", log: "Expected: cartTotal(100, 2) === 180\nActual:   (100 - 2) * (1 + 0.1) === 107.8\n[ALERT] Multiple logic & style defects detected." },
+          { title: "Step 3: Root-Cause Analysis", desc: "JARVIS pinpoints exact lines and explains them in clear Hinglish/English.", log: "• Line 1: 'var' is function-scoped (use let/const)\n• Line 4: '==' causes type coercion (use ===)\n• Line 7: price - quantity galat hai (should be *)\n• Line 8: 1 + discount adds fee instead of discount!" },
+          { title: "Step 4: Minimal Clean Patch", desc: "Auto-fixes all 4 mistakes cleanly in a single unified diff.", log: "- var discount = 0.1;\n+ let discount = 0.1;\n- if (quantity == 0) {\n+ if (quantity === 0) {\n- const subtotal = price - quantity;\n+ const subtotal = price * quantity;\n- return subtotal * (1 + discount);\n+ return subtotal * (1 - discount);" },
+          { title: "Step 5: Pattern Security Scan", desc: "Ensures no eval(), innerHTML XSS, child_process, or network calls were introduced.", log: "XSS/eval: 0 | process access: 0 | network: 0\n[PASS] Safe for isolated node:22-slim execution." },
+          { title: "Step 6: Sandbox Verification", desc: "Tests run inside node:22-slim --test with zero network access.", log: "TAP version 13\nok 1 - cartTotal(100, 2) === 180\nok 2 - cartTotal(50, 0) === 0\n# pass 2 / fail 0" },
+          { title: "Step 7: Recommendations & Export", desc: "Recommends strict TypeScript typing and edge-case tests for negative quantities.", log: "Score: 46/100  -->  100/100\nTip: Use deepseek-coder-v2:16b for large TS/JS repos.\n[READY] Exported patch & report." },
+        ],
+      },
+      sec_eval: {
+        name: "Security Attack Blocked",
+        lang: "python",
+        buggy: SAMPLES.sec_attack.code,
+        fixed: `# BLOCKED — JARVIS refuses to execute unsafe code.
+# Remove eval(), os.system(), and subprocess(..., shell=True).`,
+        steps: [
+          { title: "Step 1: Unsafe Code Submitted", desc: "A candidate patch tries to import os/subprocess and call eval() & shell=True.", log: "[JARVIS] Inspecting untrusted candidate submission..." },
+          { title: "Step 2: Observer Halts", desc: "JARVIS never runs unscreened candidate code on your host machine.", log: "[POLICY] Defense-in-depth gate engaged.\nRouting directly to AST Security Agent." },
+          { title: "Step 3: AST Threat Mapping", desc: "Python AST parser walks every import and call node safely without executing code.", log: "Line 1: CRITICAL RESTRICTED_IMPORT ('os')\nLine 2: CRITICAL RESTRICTED_IMPORT ('subprocess')\nLine 5: CRITICAL BLOCKED_CALL ('eval()')\nLine 7: CRITICAL shell=True command injection risk" },
+          { title: "Step 4: Auto-Reject Triggered", desc: "Candidate is marked REJECTED_SECURITY — Docker isn't even needed to block it!", log: "Status: REJECTED_SECURITY\nExecution Prevented: 100% (Zero host exposure)" },
+          { title: "Step 5: Human Explanation", desc: "JARVIS explains in Hinglish why each call is dangerous and how to fix it safely.", log: "• eval() arbitrary code run karne deta hai\n• os.system / shell=True command injection risk hai\n• Safe alternative: explicit allowlist + validated args" },
+          { title: "Step 6: Audit Log Saved", desc: "Event recorded in SQLite repair history for compliance review.", log: "Recorded in data/jarvis.db\nExport blocked until clean patch passes." },
+          { title: "Step 7: Model Recommendation", desc: "Recommends Qwen/Qwen2.5-Coder-32B-Instruct or qwen2.5-coder:14b for security remediation.", log: "Security Score: 5/100 (BLOCKED)\nTip: Always verify diffs before approving exports." },
+        ],
+      },
+    };
+
+    const state = {
+      view: "home",
+      models: [],
+      modelFilter: "all",
+      activeProvider: null,
+      demoScenario: "py_calc",
+      demoStep: 0,
+      demoTimer: null,
+      currentRun: null,
+      selectedCandId: null,
+      wavePhase: 0,
+      waveEnergy: 0.3,
+    };
+
+    /* -------------------- HELPERS -------------------- */
+    function escapeHtml(s) {
+      return String(s ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function toast(msg, kind = "") {
+      const host = $("toast-host");
+      const el = document.createElement("div");
+      el.className = `toast ${kind}`;
+      el.textContent = msg;
+      host.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 220); }, 3200);
+    }
+
+    async function api(path, opts = {}) {
+      const res = await fetch(path, {
+        headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+        ...opts,
+      });
+      if (!res.ok) {
+        let detail = `HTTP ${res.status}`;
+        try { const d = await res.json(); detail = d.detail || detail; } catch {}
+        throw new Error(detail);
+      }
+      const ct = res.headers.get("content-type") || "";
+      return ct.includes("application/json") ? res.json() : res.text();
+    }
+
+    async function copyText(text, label = "Copied to clipboard") {
+      try {
+        await navigator.clipboard.writeText(text);
+        toast(label, "ok");
+      } catch {
+        toast("Copy failed — select manually", "err");
+      }
+    }
+
+    function renderDiffHtml(diffText) {
+      if (!diffText || !diffText.trim()) return "No changes needed — code already matches.";
+      return diffText.split("\n").map((line) => {
+        const esc = escapeHtml(line);
+        if (line.startsWith("+++") || line.startsWith("---") || line.startsWith("@@")) {
+          return `<span class="diff-line diff-hdr">${esc}</span>`;
+        }
+        if (line.startsWith("+")) return `<span class="diff-line diff-add">${esc}</span>`;
+        if (line.startsWith("-")) return `<span class="diff-line diff-del">${esc}</span>`;
+        return `<span class="diff-line">${esc}</span>`;
+      }).join("");
+    }
+
+    /* -------------------- THEME -------------------- */
+    function applyTheme(theme) {
+      const t = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", t);
+      localStorage.setItem("jarvis_theme", t);
+      const railImg = $("rail-model-img");
+      if (railImg) {
+        railImg.src = t === "light"
+          ? "/static/images/jarvis-light-orb.jpg"
+          : "/static/images/jarvis-core-stack.jpg";
+      }
+      $("theme-icon").innerHTML = t === "light"
+        ? '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>'
+        : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+    }
+
+    /* -------------------- NAVIGATION -------------------- */
+    function switchView(name) {
+      if (!VIEW_TITLES[name]) name = "home";
+      state.view = name;
+      document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+      document.querySelectorAll(".nav-item").forEach((b) => b.classList.remove("active"));
+      const viewEl = $(`view-${name}`);
+      const navEl = $(`nav-${name}`);
+      if (viewEl) viewEl.classList.add("active");
+      if (navEl) navEl.classList.add("active");
+      $("view-title").textContent = VIEW_TITLES[name];
+      $("sidebar").classList.remove("open");
+      if (name === "models") { loadModels(); loadKeys(); }
+      if (name === "projects") loadProjects();
+      if (name === "history") loadHistory();
+      if (name === "workbench") loadWorkbenchInit();
+    }
+
+    /* -------------------- WAVEFORM ANIMATION -------------------- */
+    function startWaveform() {
+      const canvas = $("jarvis-wave");
+      if (!canvas) return;
+      const ctx = canvas.getContext("2d");
+      function draw() {
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        state.wavePhase += 0.09 + state.waveEnergy * 0.08;
+        const bars = 26;
+        for (let i = 0; i < bars; i++) {
+          const x = (i / (bars - 1)) * (w - 6) + 3;
+          const env = Math.sin((i / (bars - 1)) * Math.PI);
+          const amp = (0.28 + 0.72 * Math.abs(Math.sin(state.wavePhase + i * 0.45))) * env * (0.45 + state.waveEnergy * 0.8);
+          const bh = Math.max(3, amp * (h - 4));
+          ctx.fillStyle = i % 2 === 0 ? "#22d3ee" : "#38bdf8";
+          ctx.fillRect(x - 1.2, (h - bh) / 2, 2.4, bh);
+        }
+        requestAnimationFrame(draw);
+      }
+      draw();
+    }
+
+    /* -------------------- SYSTEM TELEMETRY -------------------- */
+    async function refreshTelemetry() {
+      try {
+        const data = await api("/api/system/status");
+        const t = data.telemetry || {};
+        $("stat-cpu").textContent = `${t.cpu_pct ?? 24}%`;
+        $("bar-cpu").style.width = `${t.cpu_pct ?? 24}%`;
+        $("stat-ram").textContent = `${t.ram_pct ?? 42}%`;
+        $("bar-ram").style.width = `${t.ram_pct ?? 42}%`;
+        $("stat-storage").textContent = `${t.storage_pct ?? 58}%`;
+        $("bar-storage").style.width = `${t.storage_pct ?? 58}%`;
+        $("stat-net").textContent = `${t.network_pct ?? 88}%`;
+        $("bar-net").style.width = `${t.network_pct ?? 88}%`;
+        $("rail-date").textContent = t.local_date || "";
+        $("rail-time").textContent = t.local_time || "";
+        $("rail-loc").textContent = t.location || "India (IST)";
+        $("rail-runs").textContent = data.stats?.total_runs ?? 0;
+        $("rail-fixes").textContent = data.stats?.approved_fixes ?? 0;
+        if (data.provider) updateActiveModelUI(data.provider);
+      } catch {}
+    }
+
+    function updateActiveModelUI(p) {
+      state.activeProvider = p;
+      const model = p.model || "qwen2.5-coder:7b";
+      $("label-provider").textContent = model.split("/").pop();
+      $("sidebar-model-label").textContent = `${p.provider} · ${model.split("/").pop()}`;
+      $("rail-model-name").textContent = model.split("/").pop();
+      $("rail-provider-badge").textContent = p.provider || "ollama";
+      $("dot-provider").className = "status-dot" + (p.api_key_configured !== false ? "" : " warn");
+    }
+
+    async function refreshDockerStatus() {
+      try {
+        const d = await api("/api/docker/status");
+        $("dot-docker").className = "status-dot" + (d.docker_ready ? "" : " warn");
+        $("label-docker").textContent = d.docker_ready ? "Docker Ready" : "Docker Offline";
+      } catch {
+        $("dot-docker").className = "status-dot warn";
+        $("label-docker").textContent = "Docker";
+      }
+    }
+
+    /* -------------------- HOME CHAT & VOICE -------------------- */
+    function appendChatMsg(role, text) {
+      $("chat-card").style.display = "block";
+      const thread = $("chat-thread");
+      const wrap = document.createElement("div");
+      wrap.className = `msg ${role}`;
+      const avatar = role === "user"
+        ? '<div class="msg-avatar-user">S</div>'
+        : '<img src="/static/images/jarvis-avatar.jpeg" alt="JARVIS" class="msg-avatar" />';
+      const bubble = document.createElement("div");
+      bubble.className = "msg-bubble";
+      bubble.innerHTML = escapeHtml(text)
+        .replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>")
+        .replace(/`([^`]+)`/g, '<code class="mono" style="background:var(--accent-soft);padding:1px 5px;border-radius:4px;">$1</code>');
+      wrap.innerHTML = avatar;
+      wrap.appendChild(bubble);
+      thread.appendChild(wrap);
+      thread.scrollTop = thread.scrollHeight;
+    }
+
+    async function sendHomePrompt(customMsg) {
+      const msg = (customMsg ?? $("home-prompt").value).trim();
+      if (!msg) return;
+      if (!customMsg) $("home-prompt").value = "";
+      appendChatMsg("user", msg);
+      $("wave-state-label").textContent = "Thinking";
+      state.waveEnergy = 1.0;
+      try {
+        const res = await api("/api/chat", {
+          method: "POST",
+          body: JSON.stringify({ message: msg }),
+        });
+        appendChatMsg("jarvis", res.reply || "JARVIS is ready, Sir.");
+        if (res.analysis) {
+          renderDoctorResults(res.analysis);
+          $("doc-code").value = res.analysis.original_code;
+          $("doc-fixed").value = res.analysis.fixed_code;
+          toast("Code analyzed! Click Code Doctor to inspect full diff.", "ok");
+        }
+      } catch (err) {
+        appendChatMsg("jarvis", `Error: ${err.message}`);
+      } finally {
+        $("wave-state-label").textContent = "Ready";
+        state.waveEnergy = 0.25;
+      }
+    }
+
+    function initVoice() {
+      const btn = $("btn-voice");
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) {
+        btn.addEventListener("click", () => toast("Voice input needs Chrome/Edge browser.", "err"));
+        return;
+      }
+      const rec = new SR();
+      rec.lang = "en-IN";
+      rec.interimResults = false;
+      rec.onstart = () => {
+        btn.classList.add("listening");
+        $("wave-state-label").textContent = "Listening";
+        state.waveEnergy = 1.1;
+      };
+      rec.onend = () => {
+        btn.classList.remove("listening");
+        $("wave-state-label").textContent = "Ready";
+        state.waveEnergy = 0.25;
+      };
+      rec.onresult = (e) => {
+        const text = e.results[0][0].transcript;
+        $("home-prompt").value = text;
+        sendHomePrompt(text);
+      };
+      btn.addEventListener("click", () => { try { rec.start(); } catch {} });
+    }
+
+    /* -------------------- CODE DOCTOR -------------------- */
+    function loadSampleIntoDoctor(key) {
+      const s = SAMPLES[key];
+      if (!s) return;
+      $("doc-code").value = s.code;
+      $("doc-lang").value = s.lang;
+      updateDocStats();
+      switchView("doctor");
+      runDoctorAnalyze();
+    }
+
+    function updateDocStats() {
+      const lines = $("doc-code").value ? $("doc-code").value.split("\n").length : 0;
+      $("doc-input-stats").textContent = `${lines} lines`;
+    }
+
+    async function runDoctorAnalyze() {
+      const code = $("doc-code").value;
+      if (!code.trim()) {
+        toast("Please paste some code first.", "err");
+        return;
+      }
+      const btn = $("btn-analyze");
+      btn.disabled = true;
+      btn.textContent = "Analyzing…";
+      try {
+        const res = await api("/api/analyze", {
+          method: "POST",
+          body: JSON.stringify({
+            code,
+            language: $("doc-lang").value,
+            goal: $("doc-goal").value,
+            use_ai: $("doc-use-ai").checked,
+          }),
+        });
+        renderDoctorResults(res);
+        toast(`Scan complete: ${res.issues_count} issue(s) found.`, "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Analyze & Fix Code";
+      }
+    }
+
+    function renderDoctorResults(res) {
+      $("doc-results").style.display = "flex";
+      $("doc-fixed").value = res.fixed_code || res.original_code || "";
+      $("doc-badge-lang").textContent = (res.language || "code").toUpperCase();
+      $("doc-badge-engine").textContent = res.engine_mode || "JARVIS Smart Engine";
+      $("doc-badge-after").textContent = `After Fix: ${res.fixed_score ?? res.quality_score}/100`;
+      $("doc-summary").textContent = res.summary || "";
+
+      const score = Number(res.quality_score || 0);
+      $("doc-score-val").textContent = score;
+      const circ = 188.5;
+      const arc = $("doc-score-arc");
+      arc.style.strokeDashoffset = circ * (1 - score / 100);
+      arc.style.stroke = score >= 80 ? "#10b981" : score >= 50 ? "#f59e0b" : "#f43f5e";
+
+      $("doc-issues-badge").textContent = `${res.issues_count} issue(s)`;
+      $("doc-issues-badge").className = `badge ${res.issues_count ? "danger" : "ok"}`;
+      const issuesEl = $("doc-issues-list");
+      if (!res.issues || !res.issues.length) {
+        issuesEl.innerHTML = '<div class="issue-item"><div class="issue-msg" style="color:var(--ok);">No mistakes or security errors found!</div></div>';
+      } else {
+        issuesEl.innerHTML = res.issues.map((i) => {
+          const sevClass = i.severity === "critical" ? "danger" : i.severity === "high" ? "warn" : "info";
+          return `<div class="issue-item">
+            <div class="issue-head">
+              <span class="badge ${sevClass}">${escapeHtml(i.severity)}</span>
+              <span class="badge mono">Line ${i.line || 1}</span>
+              <span class="mono" style="font-size:11px;color:var(--text-muted);">${escapeHtml(i.rule)}</span>
+            </div>
+            <div class="issue-msg">${escapeHtml(i.message)}</div>
+            ${i.hinglish ? `<div class="issue-hinglish">${escapeHtml(i.hinglish)}</div>` : ""}
+            <div class="issue-fix">Fix: ${escapeHtml(i.fix_hint || "")}</div>
+          </div>`;
+        }).join("");
+      }
+
+      $("doc-output-preview").textContent = res.output_preview || "";
+      $("doc-recs-list").innerHTML = (res.recommendations || []).map((r) => `
+        <div class="issue-item">
+          <div class="issue-head">
+            <span class="badge ${r.priority === "high" ? "danger" : r.priority === "medium" ? "warn" : "info"}">${escapeHtml(r.category)}</span>
+            <strong style="font-size:12.5px;">${escapeHtml(r.title)}</strong>
+          </div>
+          <div class="issue-hinglish">${escapeHtml(r.detail)}</div>
+        </div>
+      `).join("");
+
+      $("doc-diff").innerHTML = renderDiffHtml(res.diff);
+
+      $("doc-model-recs").innerHTML = (res.recommended_models || []).map((m) => `
+        <div class="model-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="badge info">${escapeHtml(m.provider)}</span>
+            <button class="btn btn-sm" type="button" onclick="selectModel('${escapeHtml(m.provider)}','${escapeHtml(m.id)}')">Use</button>
+          </div>
+          <div class="model-name mono" style="font-size:12px;">${escapeHtml(m.id)}</div>
+          <div class="model-strength">${escapeHtml(m.reason)}</div>
+        </div>
+      `).join("");
+    }
+
+    /* -------------------- LIVE DEMO -------------------- */
+    function renderDemoStep() {
+      const sc = DEMO_SCENARIOS[state.demoScenario];
+      const st = sc.steps[state.demoStep];
+      document.querySelectorAll("#demo-pipeline .pipe-step").forEach((el, idx) => {
+        el.classList.toggle("done", idx < state.demoStep);
+        el.classList.toggle("active", idx === state.demoStep);
+      });
+      $("demo-step-title").textContent = st.title;
+      $("demo-step-badge").textContent = `${state.demoStep + 1} / ${sc.steps.length}`;
+      $("demo-step-desc").textContent = st.desc;
+      $("demo-code-view").textContent = state.demoStep >= 3 ? sc.fixed : sc.buggy;
+      $("demo-output-box").textContent = st.log;
+    }
+
+    function stopDemoAuto() {
+      if (state.demoTimer) { clearInterval(state.demoTimer); state.demoTimer = null; }
+      $("btn-demo-play").textContent = "Play Demo";
+    }
+
+    function toggleDemoAuto() {
+      if (state.demoTimer) { stopDemoAuto(); return; }
+      $("btn-demo-play").textContent = "Pause Demo";
+      state.demoTimer = setInterval(() => {
+        if (state.demoStep < 6) { state.demoStep++; renderDemoStep(); }
+        else { stopDemoAuto(); }
+      }, 2100);
+    }
+
+    /* -------------------- MODELS HUB -------------------- */
+    async function loadModels() {
+      try {
+        const data = await api("/api/models");
+        state.models = data.catalog || [];
+        $("nav-model-count").textContent = state.models.length;
+        if (data.active) updateActiveModelUI(data.active);
+        const o = data.ollama || {};
+        $("ollama-status-bar").innerHTML = o.reachable
+          ? `<span class="badge ok">Ollama Online</span> ${o.models.length} local model(s) installed at <span class="mono">${escapeHtml(o.base_url)}</span>.`
+          : `<span class="badge warn">Ollama Offline</span> Start Ollama locally (<span class="mono">ollama serve</span>) or switch to Hugging Face / Groq / Gemini.`;
+        renderModelsGrid();
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    function renderModelsGrid() {
+      const activeId = state.activeProvider?.model;
+      const activeProv = state.activeProvider?.provider;
+      const items = state.models.filter((m) => state.modelFilter === "all" || m.provider === state.modelFilter);
+      $("model-grid").innerHTML = items.map((m) => {
+        const isActive = m.id === activeId && m.provider === activeProv;
+        return `<div class="model-card ${isActive ? "active-model" : ""}">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span class="badge ${m.provider === "ollama" ? "ok" : m.provider === "huggingface" ? "warn" : "info"}">${escapeHtml(m.provider)}</span>
+            ${m.recommended ? '<span class="badge info">Recommended</span>' : ""}
+            ${m.installed ? '<span class="badge ok">Installed</span>' : ""}
+          </div>
+          <h3 class="model-name">${escapeHtml(m.name)}</h3>
+          <div class="model-id">${escapeHtml(m.id)}</div>
+          <div class="model-strength">${escapeHtml(m.strength)}</div>
+          <div class="model-meta">
+            <span class="badge">${escapeHtml(m.size)}</span>
+            <span class="badge">${escapeHtml(m.ram)}</span>
+            <span class="badge">${escapeHtml(m.speed)}</span>
+          </div>
+          <div style="display:flex;gap:6px;margin-top:6px;">
+            <button class="btn ${isActive ? "btn-ok" : "btn-primary"} btn-sm" style="flex:1;" type="button"
+              onclick="selectModel('${escapeHtml(m.provider)}','${escapeHtml(m.id)}')">
+              ${isActive ? "Active" : "Set Active"}
+            </button>
+            <button class="btn btn-sm" type="button" onclick="copyText('${escapeHtml(m.pull_cmd)}','Command copied!')">Pull Cmd</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    async function loadKeys() {
+      try {
+        state.keys = await api("/api/keys");
+        const sel = $("ai-provider");
+        const current = sel.value || state.activeProvider?.provider;
+        sel.innerHTML = Object.entries(state.keys.providers).map(([id, p]) => {
+          const saved = p.env_key && state.keys.configured[p.env_key] ? " ✔" : "";
+          return `<option value="${escapeHtml(id)}">${escapeHtml(p.label)}${saved}</option>`;
+        }).join("");
+        sel.value = state.keys.providers[current] ? current : "anthropic";
+        showAiProvider();
+      } catch (e) { $("ai-status").textContent = `Error: ${e.message}`; }
+    }
+
+    function showAiProvider() {
+      const id = $("ai-provider").value;
+      const info = state.keys.providers[id];
+      const saved = info.env_key && state.keys.configured[info.env_key];
+      $("ai-model").value = state.activeProvider?.provider === id ? state.activeProvider.model : info.default_model;
+      $("ai-model-list").innerHTML = "";
+      $("ai-key").value = "";
+      $("ai-key").disabled = !info.env_key;
+      $("ai-key").placeholder = !info.env_key ? "Key ki zaroorat nahi" : saved ? "Key saved hai (badalne ke liye nayi paste karein)" : "API key";
+      $("ai-status").textContent = "";
+    }
+
+    async function saveAiKey() {
+      const info = state.keys.providers[$("ai-provider").value];
+      const value = $("ai-key").value.trim();
+      if (!info.env_key || !value) return;
+      await api("/api/keys", { method: "POST", body: JSON.stringify({ name: info.env_key, value }) });
+      $("ai-key").value = "";
+      state.keys.configured[info.env_key] = true;
+    }
+
+    async function useAi() {
+      const btn = $("btn-ai-use");
+      btn.disabled = true;
+      $("ai-status").textContent = "Test ho raha hai…";
+      try {
+        await saveAiKey();
+        const res = await api("/api/models/select", { method: "POST", body: JSON.stringify({ provider: $("ai-provider").value, model: $("ai-model").value }) });
+        updateActiveModelUI(res.active);
+        renderModelsGrid();
+        const test = await api("/api/provider/check", { method: "POST" });
+        await loadKeys();
+        $("ai-status").textContent = test.ok ? `✔ AI chalu hai: ${res.active.provider} · ${res.active.model}` : `✘ ${test.error}`;
+      } catch (e) { $("ai-status").textContent = `Error: ${e.message}`; }
+      finally { btn.disabled = false; }
+    }
+
+    async function selectModel(provider, model) {
+      try {
+        const res = await api("/api/models/select", {
+          method: "POST",
+          body: JSON.stringify({ provider, model }),
+        });
+        updateActiveModelUI(res.active);
+        renderModelsGrid();
+        toast(`JARVIS switched brain to ${provider} · ${model}`, "ok");
+      } catch (err) {
+        toast(err.message, "err");
+      }
+    }
+
+    /* -------------------- WORKBENCH / PROJECTS / HISTORY -------------------- */
+    async function loadWorkbenchInit() {
+      try {
+        const proj = await api("/api/projects");
+        const sel = $("wb-project");
+        const wanted = state.projectId || sel.value || "sample";
+        sel.innerHTML = (proj.projects || []).map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} (${p.language})</option>`).join("");
+        sel.value = (proj.projects || []).some((p) => p.id === wanted) ? wanted : "sample";
+        await showProjectSource(sel.value);
+      } catch {}
+    }
+
+    async function showProjectSource(id) {
+      state.projectId = id;
+      try {
+        const p = await api(`/api/projects/${encodeURIComponent(id)}`);
+        const files = Object.entries(p.files || {});
+        $("wb-source-view").textContent = files.length === 1 ? files[0][1] : files.map(([n, c]) => `// ===== ${n} =====\n${c}`).join("\n\n");
+        $("wb-target-badge").textContent = files.length === 1 ? files[0][0] : `${files.length} files`;
+      } catch (e) { toast(e.message, "err"); }
+    }
+
+    function showMessage(text) {
+      const el = $("wb-message");
+      el.style.display = text ? "block" : "none";
+      el.textContent = text || "";
+    }
+
+    async function busy(btn, label, work) {
+      const old = btn.textContent;
+      btn.disabled = true;
+      btn.textContent = label;
+      showMessage("");
+      let ok = false;
+      try { await work(); ok = true; }
+      catch (e) { showMessage(`Error: ${e.message}`); toast(e.message, "err"); }
+      finally { btn.textContent = old; btn.disabled = false; }
+      return ok;
+    }
+
+    async function reviewAndFix() {
+      $("wb-review-card").style.display = "none";
+      await busy($("btn-wb-review"), "Reviewing…", async () => {
+        const run = await api(`/api/projects/${encodeURIComponent($("wb-project").value)}/review-fix`, {
+          method: "POST", body: JSON.stringify({ instruction: $("wb-issue").value || "" }),
+        });
+        state.reviewRun = run;
+        $("wb-review-card").style.display = "block";
+        $("wb-review-text").textContent = [run.review, ...(run.warnings || []).map((w) => `WARNING: ${w}`)].join("\n");
+        $("wb-review-diff").innerHTML = run.diff ? renderDiffHtml(run.diff) : "The model proposed no file changes.";
+        $("btn-wb-publish").disabled = !run.diff;
+      });
+    }
+
+    async function publishReview() {
+      const btn = $("btn-wb-publish");
+      await busy(btn, "Exporting…", async () => {
+        const run = await api(`/api/runs/${encodeURIComponent(state.reviewRun.run_id)}/publish`, { method: "POST" });
+        showMessage(`Draft PR ready: ${run.pull_request}`);
+        window.open(run.pull_request, "_blank", "noopener");
+      });
+    }
+
+    async function checkGithub() {
+      await busy($("btn-wb-check"), "Checking…", async () => {
+        const res = await api(`/api/github/check?project_id=${encodeURIComponent($("wb-project").value)}`);
+        showMessage(res.checks.map((c) => `${c.ok ? "✔" : "✘"} ${c.name}${c.detail ? ` — ${c.detail}` : ""}`).join("\n"));
+      });
+    }
+
+    function openProject(id) {
+      state.projectId = id;
+      switchView("workbench");
+    }
+
+    // Approved patch -> apply to the imported repo -> push a branch -> open a draft PR
+    async function exportToGithub(runId, btn) {
+      const base = `/api/runs/${encodeURIComponent(runId)}`;
+      if (btn) btn.disabled = true;
+      try {
+        let run = await api(base);
+        if (!run.pull_request) {
+          if ((run.project_id || "sample") === "sample") throw new Error("The bundled sample has no GitHub repo. Import your repo in Projects and run a repair on it.");
+          const project = await api(`/api/projects/${encodeURIComponent(run.project_id)}`);
+          if (!project.origin) throw new Error("This project was not imported from GitHub. Use 'Import GitHub Repo' in Projects.");
+          toast("Exporting to GitHub…");
+          if (!run.applied) run = await api(`${base}/apply`, { method: "POST" });
+          run = await api(`${base}/pull-request`, { method: "POST" });
+        }
+        toast(`Draft PR ready: ${run.pull_request}`, "ok");
+        window.open(run.pull_request, "_blank", "noopener");
+      } catch (e) { showMessage(`Error: ${e.message}`); toast(e.message, "err"); }
+      finally { if (btn) btn.disabled = false; }
+    }
+
+    async function loadProjects() {
+      try {
+        const data = await api("/api/projects");
+        $("example-buttons").innerHTML = (data.examples || []).map((ex) =>
+          `<button class="chip" type="button" onclick="importExample('${escapeHtml(ex)}')">+ ${escapeHtml(ex)}</button>`
+        ).join("");
+        $("projects-tbody").innerHTML = (data.projects || []).map((p) =>
+          `<tr><td class="mono">${escapeHtml(p.id)}</td><td>${escapeHtml(p.name)}</td><td><span class="badge info">${escapeHtml(p.language)}</span></td>
+           <td><button class="btn btn-sm" type="button" onclick="openProject('${escapeHtml(p.id)}')">Open</button></td></tr>`
+        ).join("");
+      } catch {}
+    }
+
+    async function importExample(name) {
+      try {
+        await api("/api/projects/example", { method: "POST", body: JSON.stringify({ name }) });
+        toast(`Imported example '${name}'`, "ok");
+        loadProjects();
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    async function loadHistory() {
+      try {
+        const [runs, exps] = await Promise.all([api("/api/runs"), api("/api/exports")]);
+        $("history-tbody").innerHTML = (runs.runs || []).length
+          ? runs.runs.map((r) => `<tr>
+              <td class="mono">${escapeHtml(r.run_id)}</td>
+              <td><span class="badge ${r.status === "APPROVED_EXPORTED" ? "ok" : "warn"}">${escapeHtml(r.status)}</span></td>
+              <td class="mono">${escapeHtml(r.model || "-")}</td>
+              <td>${escapeHtml(r.target_file)}</td>
+              <td class="mono" style="font-size:11px;">${escapeHtml(r.created_at)}</td>
+              <td>${["APPROVED_EXPORTED", "ROLLED_BACK", "PR_OPENED"].includes(r.status) ? `<button class="btn btn-sm" type="button" onclick="exportToGithub('${escapeHtml(r.run_id)}', this)">Export to GitHub</button>` : "-"}</td>
+            </tr>`).join("")
+          : '<tr><td colspan="6" style="color:var(--text-muted);">No repair runs recorded yet.</td></tr>';
+        $("exports-list").innerHTML = (exps.files || []).length
+          ? exps.files.map((f) => `<button class="chip mono" type="button" onclick="viewExport('${escapeHtml(f)}')">${escapeHtml(f)}</button>`).join("")
+          : '<span style="font-size:12px;color:var(--text-muted);">No exported patches yet.</span>';
+      } catch {}
+    }
+
+    async function viewExport(filename) {
+      try {
+        const content = await api(`/api/exports/${encodeURIComponent(filename)}`);
+        const el = $("export-preview");
+        el.style.display = "block";
+        el.textContent = typeof content === "string" ? content : JSON.stringify(content, null, 2);
+      } catch (err) { toast(err.message, "err"); }
+    }
+
+    /* -------------------- COMMAND PALETTE -------------------- */
+    const PALETTE_ITEMS = [
+      { label: "Command Center", desc: "Home & voice bar", action: () => switchView("home") },
+      { label: "Code Doctor", desc: "Find bugs, fix & recommend", action: () => switchView("doctor") },
+      { label: "Live Demo", desc: "7-step interactive walkthrough", action: () => switchView("demo") },
+      { label: "Models Hub", desc: "Ollama & Hugging Face models", action: () => switchView("models") },
+      { label: "Repair Workbench", desc: "Multi-agent Docker repair", action: () => switchView("workbench") },
+      { label: "Security Sandbox", desc: "AST screening & selftest", action: () => switchView("tester") },
+      { label: "Projects", desc: "Workspaces & GitHub import", action: () => switchView("projects") },
+      { label: "History & Exports", desc: "Past runs & patches", action: () => switchView("history") },
+      { label: "Toggle Light / Dark Theme", desc: "Pearl Studio ↔ Obsidian HUD", action: () => applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark") },
+    ];
+    function openPalette() {
+      $("palette-backdrop").classList.add("open");
+      $("palette-input").value = "";
+      renderPalette("");
+      setTimeout(() => $("palette-input").focus(), 20);
+    }
+    function renderPalette(q) {
+      const low = q.toLowerCase();
+      $("palette-list").innerHTML = PALETTE_ITEMS
+        .filter((i) => i.label.toLowerCase().includes(low) || i.desc.toLowerCase().includes(low))
+        .map((i, idx) => `<button class="palette-item" type="button" data-pidx="${idx}"><span>${escapeHtml(i.label)}</span><span style="font-size:11px;color:var(--text-muted);">${escapeHtml(i.desc)}</span></button>`)
+        .join("");
+      $("palette-list").querySelectorAll("[data-pidx]").forEach((btn) => {
+        const label = btn.firstChild.textContent;
+        btn.addEventListener("click", () => {
+          PALETTE_ITEMS.find((p) => p.label === label)?.action();
+          $("palette-backdrop").classList.remove("open");
+        });
+      });
+    }
+
+    /* -------------------- WIRE UP EVENTS -------------------- */
+    function init() {
+      applyTheme(localStorage.getItem("jarvis_theme") || "dark");
+      startWaveform();
+      initVoice();
+      refreshTelemetry();
+      refreshDockerStatus();
+      setInterval(refreshTelemetry, 15000);
+
+      // Sidebar & nav
+      document.querySelectorAll("[data-view]").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.view)));
+      document.querySelectorAll("[data-go]").forEach((btn) => btn.addEventListener("click", () => switchView(btn.dataset.go)));
+      $("mobile-menu-btn").addEventListener("click", () => $("sidebar").classList.toggle("open"));
+      $("btn-new-session").addEventListener("click", () => {
+        $("chat-thread").innerHTML = "";
+        $("chat-card").style.display = "none";
+        $("doc-code").value = "";
+        $("doc-fixed").value = "";
+        $("doc-results").style.display = "none";
+        switchView("home");
+        toast("Started a fresh JARVIS session.", "ok");
+      });
+
+      // Topbar shortcuts
+      $("pill-provider").addEventListener("click", () => switchView("models"));
+      $("pill-docker").addEventListener("click", () => switchView("tester"));
+      $("btn-theme-toggle").addEventListener("click", () => {
+        applyTheme(document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark");
+      });
+      $("global-search").addEventListener("click", openPalette);
+      $("palette-backdrop").addEventListener("click", (e) => { if (e.target === $("palette-backdrop")) $("palette-backdrop").classList.remove("open"); });
+      $("palette-input").addEventListener("input", (e) => renderPalette(e.target.value));
+      document.addEventListener("keydown", (e) => {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+        if (e.key === "Escape") $("palette-backdrop").classList.remove("open");
+      });
+
+      // Theme preview cards on Home
+      $("preview-mode-hud").addEventListener("click", () => { applyTheme("dark"); toast("Switched to Obsidian Arc HUD", "ok"); });
+      $("preview-mode-light").addEventListener("click", () => { applyTheme("light"); toast("Switched to Pearl Studio (Light)", "ok"); });
+      $("preview-mode-stack").addEventListener("click", () => switchView("models"));
+
+      // Home prompt
+      $("btn-home-send").addEventListener("click", () => sendHomePrompt());
+      $("home-prompt").addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); sendHomePrompt(); }
+      });
+      document.querySelectorAll("[data-prompt]").forEach((btn) => btn.addEventListener("click", () => sendHomePrompt(btn.dataset.prompt)));
+      document.querySelectorAll("[data-load-demo]").forEach((btn) => btn.addEventListener("click", () => loadSampleIntoDoctor(btn.dataset.loadDemo)));
+      $("btn-clear-chat").addEventListener("click", () => { $("chat-thread").innerHTML = ""; $("chat-card").style.display = "none"; });
+
+      // Code Doctor
+      $("doc-code").addEventListener("input", updateDocStats);
+      document.querySelectorAll("[data-sample]").forEach((btn) => btn.addEventListener("click", () => loadSampleIntoDoctor(btn.dataset.sample)));
+      $("btn-analyze").addEventListener("click", runDoctorAnalyze);
+      $("btn-copy-fixed").addEventListener("click", () => copyText($("doc-fixed").value, "Fixed code copied!"));
+      $("btn-copy-diff").addEventListener("click", () => copyText($("doc-diff").textContent, "Diff copied!"));
+      $("btn-dl-fixed").addEventListener("click", () => {
+        const blob = new Blob([$("doc-fixed").value], { type: "text/plain" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "jarvis_fixed_code.txt";
+        a.click();
+      });
+
+      // Live Demo
+      renderDemoStep();
+      $("btn-demo-play").addEventListener("click", toggleDemoAuto);
+      $("btn-demo-next").addEventListener("click", () => { stopDemoAuto(); state.demoStep = (state.demoStep + 1) % 7; renderDemoStep(); });
+      $("btn-demo-reset").addEventListener("click", () => { stopDemoAuto(); state.demoStep = 0; renderDemoStep(); });
+      document.querySelectorAll("#demo-pipeline .pipe-step").forEach((el) => el.addEventListener("click", () => {
+        stopDemoAuto(); state.demoStep = Number(el.dataset.step); renderDemoStep();
+      }));
+      document.querySelectorAll("[data-scenario]").forEach((btn) => btn.addEventListener("click", () => {
+        stopDemoAuto();
+        document.querySelectorAll("[data-scenario]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.demoScenario = btn.dataset.scenario;
+        state.demoStep = 0;
+        renderDemoStep();
+      }));
+      $("btn-demo-run-real").addEventListener("click", () => {
+        const sc = DEMO_SCENARIOS[state.demoScenario];
+        $("doc-code").value = sc.buggy;
+        $("doc-lang").value = sc.lang;
+        updateDocStats();
+        switchView("doctor");
+        runDoctorAnalyze();
+      });
+
+      // Models Hub filters & test
+      document.querySelectorAll("#model-filters .tab-btn").forEach((btn) => btn.addEventListener("click", () => {
+        document.querySelectorAll("#model-filters .tab-btn").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        state.modelFilter = btn.dataset.filter;
+        renderModelsGrid();
+      }));
+      $("btn-check-provider").addEventListener("click", async () => {
+        toast("Pinging active model…");
+        try {
+          const r = await api("/api/provider/check", { method: "POST" });
+          toast(r.ok ? `Connected (${r.latency_ms} ms): ${r.response_preview}` : `Offline: ${r.hint || r.error}`, r.ok ? "ok" : "err");
+        } catch (e) { toast(e.message, "err"); }
+      });
+
+      // Workbench
+      $("btn-wb-baseline").addEventListener("click", async () => {
+        try {
+          const res = await api(`/api/projects/${encodeURIComponent($("wb-project").value || "sample")}/baseline`, { method: "POST" });
+          $("wb-run-status").textContent = res.status;
+          $("wb-trace").innerHTML = `<div class="trace-item"><pre class="mono" style="margin:0;white-space:pre-wrap;font-size:11.5px;">${escapeHtml(res.error || res.stderr || res.stdout || JSON.stringify(res, null, 2))}</pre></div>`;
+        } catch (e) { toast(e.message, "err"); }
+      });
+      $("btn-wb-repair").addEventListener("click", async () => {
+        toast("Starting JARVIS repair pipeline…");
+        try {
+          const run = await api("/api/repair", {
+            method: "POST",
+            body: JSON.stringify({
+              project_id: $("wb-project").value || "sample",
+              max_candidates: Number($("wb-candidates").value || 3),
+              issue: $("wb-issue").value || "",
+            }),
+          });
+          state.currentRun = run;
+          showMessage(run.error ? `Error: ${run.error}` : "");
+          $("wb-candidates-card").style.display = "none";
+          $("btn-wb-github").disabled = true;
+          $("wb-run-status").textContent = run.status;
+          $("wb-trace").innerHTML = (run.trace || []).map((t) =>
+            `<div class="trace-item"><span class="badge ${t.status === "ok" ? "ok" : t.status === "alert" ? "warn" : "danger"}">${escapeHtml(t.agent)}</span><span>${escapeHtml(t.summary)}</span></div>`
+          ).join("");
+          if ((run.candidates || []).length) {
+            $("wb-candidates-card").style.display = "block";
+            state.selectedCandId = run.selected_candidate_id || run.candidates[0].id;
+            $("wb-cand-tabs").innerHTML = run.candidates.map((c) =>
+              `<button class="tab-btn ${c.id === state.selectedCandId ? "active" : ""}" type="button" onclick="selectCand('${escapeHtml(c.id)}')">${escapeHtml(c.id)} (${escapeHtml(c.status)})</button>`
+            ).join("");
+            $("wb-cand-diff").innerHTML = renderDiffHtml(((run.candidates.find((c) => c.id === state.selectedCandId) || {}).critique || {}).diff);
+            $("btn-wb-approve").disabled = !run.selected_candidate_id;
+          }
+        } catch (e) { showMessage(`Error: ${e.message}`); toast(e.message, "err"); }
+      });
+      $("btn-wb-approve").addEventListener("click", async () => {
+        if (!state.currentRun || !state.selectedCandId) return;
+        try {
+          await api(`/api/runs/${encodeURIComponent(state.currentRun.run_id)}/approve`, {
+            method: "POST",
+            body: JSON.stringify({ candidate_id: state.selectedCandId }),
+          });
+          toast("Patch approved & exported to exports/!", "ok");
+          $("btn-wb-github").disabled = false;
+          refreshTelemetry();
+        } catch (e) { toast(e.message, "err"); }
+      });
+
+      $("btn-wb-github").addEventListener("click", () => {
+        if (state.currentRun) exportToGithub(state.currentRun.run_id, $("btn-wb-github"));
+      });
+      $("wb-project").addEventListener("change", (e) => {
+        $("wb-review-card").style.display = "none";
+        $("wb-candidates-card").style.display = "none";
+        showMessage("");
+        showProjectSource(e.target.value);
+      });
+      $("btn-wb-review").addEventListener("click", reviewAndFix);
+      $("btn-wb-publish").addEventListener("click", publishReview);
+      $("btn-wb-check").addEventListener("click", checkGithub);
+
+      // Security Sandbox
+      $("sec-code").value = SAMPLES.sec_attack.code;
+      $("btn-sec-unsafe").addEventListener("click", () => { $("sec-code").value = SAMPLES.sec_attack.code; });
+      $("btn-sec-safe").addEventListener("click", () => { $("sec-code").value = DEMO_SCENARIOS.py_calc.fixed; });
+      $("btn-sec-verify").addEventListener("click", async () => {
+        try {
+          const res = await api("/api/verify-candidate", {
+            method: "POST",
+            body: JSON.stringify({ code: $("sec-code").value }),
+          });
+          $("sec-result-card").style.display = "block";
+          $("sec-status-badge").textContent = res.status;
+          $("sec-status-badge").className = `badge ${res.status === "VERIFIED_PASS" ? "ok" : "danger"}`;
+          $("sec-result-json").textContent = JSON.stringify(res, null, 2);
+          toast(`Security screening: ${res.status}`, res.status === "VERIFIED_PASS" ? "ok" : "err");
+        } catch (e) { toast(e.message, "err"); }
+      });
+      $("btn-docker-selftest").addEventListener("click", async () => {
+        try {
+          const res = await api("/api/docker/selftest", { method: "POST" });
+          $("sec-result-card").style.display = "block";
+          $("sec-status-badge").textContent = res.status;
+          $("sec-status-badge").className = `badge ${res.passed ? "ok" : "warn"}`;
+          $("sec-result-json").textContent = JSON.stringify(res, null, 2);
+        } catch (e) { toast(e.message, "err"); }
+      });
+
+      // Projects & History
+      const ghMessage = (text) => { $("gh-message").style.display = "block"; $("gh-message").textContent = text; };
+      $("btn-gh-import").addEventListener("click", async () => {
+        const btn = $("btn-gh-import");
+        btn.disabled = true;
+        ghMessage("Importing… bade repo mein 1-2 minute lag sakte hain.");
+        try {
+          const res = await api("/api/projects/github", { method: "POST", body: JSON.stringify({ url: $("gh-url").value }) });
+          ghMessage(`Imported ${res.id} (${res.language}). Ab neeche 'Open' dabayein.`);
+          state.projectId = res.id;
+          loadProjects();
+          openRepo(res.id);
+        } catch (e) { ghMessage(`Error: ${e.message}`); }
+        finally { btn.disabled = false; }
+      });
+      $("btn-gh-token").addEventListener("click", async () => {
+        try {
+          if (!$("gh-token").value.trim()) throw new Error("Token paste karein.");
+          await api("/api/keys", { method: "POST", body: JSON.stringify({ name: "GITHUB_TOKEN", value: $("gh-token").value }) });
+          $("gh-token").value = "";
+          ghMessage("GitHub token save ho gaya (encrypted).");
+        } catch (e) { ghMessage(`Error: ${e.message}`); }
+      });
+
+      // Use AI
+      $("ai-provider").addEventListener("change", showAiProvider);
+      $("btn-ai-use").addEventListener("click", useAi);
+      $("btn-ai-models").addEventListener("click", async () => {
+        try {
+          await saveAiKey();
+          const res = await api(`/api/providers/${$("ai-provider").value}/models`);
+          $("ai-model-list").innerHTML = res.models.map((m) => `<option value="${escapeHtml(m)}"></option>`).join("");
+          $("ai-status").textContent = `${res.models.length} models mile. Model box khali karke list se chunein.`;
+        } catch (e) { $("ai-status").textContent = `Error: ${e.message}`; }
+      });
+      $("btn-ai-remove").addEventListener("click", async () => {
+        const info = state.keys?.providers?.[$("ai-provider").value];
+        if (!info?.env_key) return;
+        try {
+          await api("/api/keys", { method: "POST", body: JSON.stringify({ name: info.env_key, value: "" }) });
+          await loadKeys();
+        } catch (e) { $("ai-status").textContent = `Error: ${e.message}`; }
+      });
+      $("btn-refresh-history").addEventListener("click", loadHistory);
+
+      // Expose global inline handlers
+      window.selectModel = selectModel;
+      window.importExample = importExample;
+      window.switchView = switchView;
+      window.viewExport = viewExport;
+      window.openProject = openProject;
+      window.exportToGithub = exportToGithub;
+      window.selectCand = (id) => {
+        state.selectedCandId = id;
+        const c = (state.currentRun?.candidates || []).find((x) => x.id === id);
+        if (c) $("wb-cand-diff").innerHTML = renderDiffHtml((c.critique || {}).diff);
+      };
+    }
+
+    document.addEventListener("DOMContentLoaded", init);
+  </script>
+<link rel="stylesheet" href="/static/builder.css">
+<script src="/static/builder.js"></script>
+<script src="/static/repo.js"></script>
+<script src="/static/voice.js"></script>
+</body>
+</html>
